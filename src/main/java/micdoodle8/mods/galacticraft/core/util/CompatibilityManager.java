@@ -90,23 +90,18 @@ public class CompatibilityManager {
     public static void integrateWithMods() {
         if (CompatibilityManager.isGT5uNHLoaded()) {
             try {
-                final Class<?> clazz = Class.forName("gregtech.common.blocks.BlockOresLegacy");
-                if (clazz != null) {
-                    classGTOre = clazz;
-                }
-            } catch (final Exception e) {
-                e.printStackTrace();
+                classGTOre = Class.forName("gregtech.common.blocks.BlockOresLegacy");
+            } catch (final Throwable t) {
+                t.printStackTrace();
             }
         }
 
         if (CompatibilityManager.isIc2Loaded()) {
             try {
                 final Class<?> clazz = Class.forName("ic2.core.block.wiring.TileEntityCable");
-                if (clazz != null) {
-                    BlockEnclosed.onBlockNeighbourChangeIC2 = clazz.getMethod("onNeighborBlockChange");
-                }
-            } catch (final Exception e) {
-                e.printStackTrace();
+                BlockEnclosed.onBlockNeighbourChangeIC2 = clazz.getMethod("onNeighborBlockChange");
+            } catch (final Throwable t) {
+                t.printStackTrace();
             }
         }
 
@@ -122,8 +117,8 @@ public class CompatibilityManager {
                         break;
                     }
                 }
-            } catch (final Exception e) {
-                e.printStackTrace();
+            } catch (final Throwable t) {
+                t.printStackTrace();
             }
 
             BlockEnclosed.initialiseBC();
