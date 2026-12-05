@@ -36,6 +36,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.api.item.IBreathableArmor;
 import micdoodle8.mods.galacticraft.api.item.IBreathableArmor.EnumGearType;
+import micdoodle8.mods.galacticraft.api.prefab.entity.EntityAutoRocket;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
 import micdoodle8.mods.galacticraft.api.transmission.tile.IConnector;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
@@ -43,6 +44,8 @@ import micdoodle8.mods.galacticraft.api.vector.BlockVec3Dim;
 import micdoodle8.mods.galacticraft.api.world.IAtmosphericGas;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.core.blocks.GCBlocks;
+import micdoodle8.mods.galacticraft.core.entities.EntityCelestialFake;
+import micdoodle8.mods.galacticraft.core.entities.EntityLanderBase;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.items.ItemOxygenGear;
 import micdoodle8.mods.galacticraft.core.items.ItemOxygenMask;
@@ -428,7 +431,7 @@ public class OxygenUtil {
 
     /**
      * Applies the water breathing effect to the player if they are in water and have the oxygen gear. Consumes oxygen
-     * from the player's oxygen tanks.
+     * from the player's oxygen tanks at the same rate as normal space breathing.
      *
      * @param player The player to check and apply the effect to.
      */
@@ -455,6 +458,20 @@ public class OxygenUtil {
 
         // Apply effect
         player.addPotionEffect(new PotionEffect(Potion.waterBreathing.id, 220, 0, true));
+
+        if (isInfiniteTank(tank1) || isInfiniteTank(tank2)) {
+            return;
+        }
+
+        int drainSpacing = getDrainSpacing(tank1, tank2);
+        if (drainSpacing <= 0 || (player.ticksExisted - 1) % drainSpacing != 0) {
+            return;
+        }
+
+        // Avoid double-draining when GCPlayerHandler#checkOxygen is already draining oxygen in space
+        if (isDrainingSpaceOxygen(player, stats)) {
+            return;
+        }
 
         // Consume oxygen (prefer first tank)
         if (!consumeOxygen(tank1, player)) {
@@ -483,6 +500,22 @@ public class OxygenUtil {
     private static boolean hasOxygen(ItemStack tank) {
         return tank != null && tank.getItem() instanceof ItemOxygenTank
                 && tank.getMaxDamage() - tank.getItemDamage() > 0;
+    }
+
+    private static boolean isInfiniteTank(ItemStack tank) {
+        return tank != null && tank.getItem() instanceof ItemOxygenTank && tank.getMaxDamage() == Integer.MAX_VALUE;
+    }
+
+    private static boolean isDrainingSpaceOxygen(EntityPlayerMP player, GCPlayerStats stats) {
+        return player.dimension != 0 && player.worldObj.provider instanceof IGalacticraftWorldProvider
+                && !((IGalacticraftWorldProvider) player.worldObj.provider).hasBreathableAtmosphere()
+                && !player.capabilities.isCreativeMode
+                && !(player.ridingEntity instanceof EntityLanderBase)
+                && !(player.ridingEntity instanceof EntityAutoRocket)
+                && !(player.ridingEntity instanceof EntityCelestialFake)
+                && !CompatibilityManager.isAndroid(player)
+                && !stats.usingPlanetSelectionGui
+                && !isAABBInBreathableAirBlock(player);
     }
 
     private static boolean consumeOxygen(ItemStack tank, EntityPlayerMP player) {
