@@ -43,7 +43,8 @@ public class GCPlayerBaseSP extends ClientPlayerBase {
 
     @Override
     public void beforeUpdateEntityActionState() {
-        if (this.player.worldObj.provider instanceof IZeroGDimension) {
+        if (this.player.worldObj.provider instanceof IZeroGDimension
+                && !FreefallHandler.isCreativeFlying(this.player)) {
             final GCPlayerStatsClient stats = GCPlayerStatsClient.get(this.player);
             if (stats.landingTicks > 0) {
                 this.player.ySize = stats.landingYOffset[stats.landingTicks];
@@ -64,7 +65,8 @@ public class GCPlayerBaseSP extends ClientPlayerBase {
 
     @Override
     public void afterUpdateEntityActionState() {
-        if (this.player.worldObj.provider instanceof IZeroGDimension) {
+        if (this.player.worldObj.provider instanceof IZeroGDimension
+                && !FreefallHandler.isCreativeFlying(this.player)) {
             this.player.setJumping(false);
             if (this.player.boundingBox.minY % 1F == 0.5F) {
                 this.player.boundingBox.minY += 0.00001F;
@@ -96,7 +98,8 @@ public class GCPlayerBaseSP extends ClientPlayerBase {
 
     @Override
     public boolean isSneaking() {
-        if (this.player.worldObj.provider instanceof IZeroGDimension) {
+        if (this.player.worldObj.provider instanceof IZeroGDimension
+                && !FreefallHandler.isCreativeFlying(this.player)) {
             final GCPlayerStatsClient stats = GCPlayerStatsClient.get(this.player);
             if (stats.landingTicks > 0) {
                 if (this.lastLandingTicks == 0) {

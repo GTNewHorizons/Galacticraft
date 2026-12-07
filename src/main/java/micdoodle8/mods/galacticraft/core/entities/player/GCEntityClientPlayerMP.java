@@ -51,7 +51,7 @@ public class GCEntityClientPlayerMP extends EntityClientPlayerMP {
     public void onLivingUpdate() {
         ClientProxyCore.playerClientHandler.onLivingUpdatePre(this);
         try {
-            if (this.worldObj.provider instanceof IZeroGDimension) {
+            if (this.worldObj.provider instanceof IZeroGDimension && !this.capabilities.allowFlying) {
                 // from: EntityPlayerSP
                 if (this.sprintingTicksLeft > 0) {
                     --this.sprintingTicksLeft;
@@ -325,7 +325,7 @@ public class GCEntityClientPlayerMP extends EntityClientPlayerMP {
 
     @Override
     public boolean isSneaking() {
-        if (this.worldObj.provider instanceof IZeroGDimension) {
+        if (this.worldObj.provider instanceof IZeroGDimension && !FreefallHandler.isCreativeFlying(this)) {
             final ZeroGravityEvent zeroGEvent = new ZeroGravityEvent.SneakOverride(this);
             MinecraftForge.EVENT_BUS.post(zeroGEvent);
             if (zeroGEvent.isCanceled()) {
