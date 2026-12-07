@@ -216,7 +216,7 @@ public final class DashboardHud {
      * fast. The real speed while it shows, otherwise the preview's.
      */
     private static HudBounds getLanderBounds(int screenWidth, int screenHeight) {
-        double motionY = LANDER.isCurrentlyShowing() && landerMotionY != 0 ? landerMotionY : SAMPLE_LANDER_MOTION_Y;
+        double motionY = LANDER.isCurrentlyShowing() ? landerMotionY : SAMPLE_LANDER_MOTION_Y;
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
         int speedWidth = font.getStringWidth(getSpeedLine(motionY));
         int speedY = screenHeight / 3;

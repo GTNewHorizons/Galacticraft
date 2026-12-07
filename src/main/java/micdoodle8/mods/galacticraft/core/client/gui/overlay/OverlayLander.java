@@ -32,8 +32,8 @@ public class OverlayLander extends Overlay {
         final int width = scaledresolution.getScaledWidth();
         final int height = scaledresolution.getScaledHeight();
         OverlayLander.minecraft.entityRenderer.setupOverlayRendering();
-        if (ClientProxyCore.dashboardLoaded
-                && !DashboardHud.beginLander(width, height, OverlayLander.minecraft.thePlayer.ridingEntity.motionY)) {
+        final double motionY = OverlayLander.minecraft.thePlayer.ridingEntity.motionY;
+        if (ClientProxyCore.dashboardLoaded && (motionY == 0.0D || !DashboardHud.beginLander(width, height, motionY))) {
             return;
         }
 
