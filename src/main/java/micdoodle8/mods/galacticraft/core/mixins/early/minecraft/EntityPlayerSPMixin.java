@@ -89,7 +89,7 @@ public abstract class EntityPlayerSPMixin extends AbstractClientPlayer {
 
     @Inject(method = "isSneaking", at = @At("HEAD"), cancellable = true)
     private void galacticraft$isSneaking(CallbackInfoReturnable<Boolean> cir) {
-        if (!(this.worldObj.provider instanceof IZeroGDimension)) {
+        if (!(this.worldObj.provider instanceof IZeroGDimension) || FreefallHandler.isCreativeFlying(this)) {
             return;
         }
 
