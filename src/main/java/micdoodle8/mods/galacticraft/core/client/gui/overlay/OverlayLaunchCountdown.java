@@ -35,29 +35,33 @@ public class OverlayLaunchCountdown extends Overlay {
             GL11.glEnable(GL11.GL_LIGHTING);
             return;
         }
+        try {
+            GL11.glPushMatrix();
 
-        GL11.glPushMatrix();
+            if (count <= 10) {
+                GL11.glScalef(4.0F, 4.0F, 0.0F);
 
-        if (count <= 10) {
-            GL11.glScalef(4.0F, 4.0F, 0.0F);
+                OverlayLaunchCountdown.minecraft.fontRenderer.drawString(
+                        String.valueOf(count),
+                        width / 8 - OverlayLaunchCountdown.minecraft.fontRenderer.getStringWidth(String.valueOf(count))
+                                / 2,
+                        height / 20,
+                        ColorUtil.to32BitColor(255, 255, 0, 0));
+            } else {
+                GL11.glScalef(2.0F, 2.0F, 0.0F);
 
-            OverlayLaunchCountdown.minecraft.fontRenderer.drawString(
-                    String.valueOf(count),
-                    width / 8 - OverlayLaunchCountdown.minecraft.fontRenderer.getStringWidth(String.valueOf(count)) / 2,
-                    height / 20,
-                    ColorUtil.to32BitColor(255, 255, 0, 0));
-        } else {
-            GL11.glScalef(2.0F, 2.0F, 0.0F);
+                OverlayLaunchCountdown.minecraft.fontRenderer.drawString(
+                        String.valueOf(count),
+                        width / 4 - OverlayLaunchCountdown.minecraft.fontRenderer.getStringWidth(String.valueOf(count))
+                                / 2,
+                        height / 8,
+                        ColorUtil.to32BitColor(255, 255, 0, 0));
+            }
 
-            OverlayLaunchCountdown.minecraft.fontRenderer.drawString(
-                    String.valueOf(count),
-                    width / 4 - OverlayLaunchCountdown.minecraft.fontRenderer.getStringWidth(String.valueOf(count)) / 2,
-                    height / 8,
-                    ColorUtil.to32BitColor(255, 255, 0, 0));
+            GL11.glPopMatrix();
+            GL11.glEnable(GL11.GL_LIGHTING);
+        } finally {
+            if (ClientProxyCore.dashboardLoaded) DashboardHud.endRender();
         }
-
-        GL11.glPopMatrix();
-        GL11.glEnable(GL11.GL_LIGHTING);
-        if (ClientProxyCore.dashboardLoaded) DashboardHud.endRender();
     }
 }

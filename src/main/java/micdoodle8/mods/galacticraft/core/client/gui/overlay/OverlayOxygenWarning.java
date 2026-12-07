@@ -36,28 +36,31 @@ public class OverlayOxygenWarning extends Overlay {
         if (ClientProxyCore.dashboardLoaded && !DashboardHud.beginOxygenWarning(width, height)) {
             return;
         }
-        GL11.glEnable(GL11.GL_COLOR_MATERIAL);
-        RenderHelper.enableStandardItemLighting();
+        try {
+            GL11.glEnable(GL11.GL_COLOR_MATERIAL);
+            RenderHelper.enableStandardItemLighting();
 
-        GL11.glPushMatrix();
+            GL11.glPushMatrix();
 
-        GL11.glScalef(2.0F, 2.0F, 0.0F);
+            GL11.glScalef(2.0F, 2.0F, 0.0F);
 
-        OverlayOxygenWarning.minecraft.fontRenderer.drawString(
-                GCCoreUtil.translate("gui.warning"),
-                width / 4 - OverlayOxygenWarning.minecraft.fontRenderer
-                        .getStringWidth(GCCoreUtil.translate("gui.warning")) / 2,
-                height / 8 - 20,
-                ColorUtil.to32BitColor(255, 255, 0, 0));
-        final int alpha = (int) (200 * (Math.sin(OverlayOxygenWarning.screenTicks / 20.0F) * 0.5F + 0.5F)) + 5;
-        OverlayOxygenWarning.minecraft.fontRenderer.drawString(
-                GCCoreUtil.translate("gui.oxygen.warning"),
-                width / 4 - OverlayOxygenWarning.minecraft.fontRenderer
-                        .getStringWidth(GCCoreUtil.translate("gui.oxygen.warning")) / 2,
-                height / 8,
-                ColorUtil.to32BitColor(alpha, 255, 0, 0));
+            OverlayOxygenWarning.minecraft.fontRenderer.drawString(
+                    GCCoreUtil.translate("gui.warning"),
+                    width / 4 - OverlayOxygenWarning.minecraft.fontRenderer
+                            .getStringWidth(GCCoreUtil.translate("gui.warning")) / 2,
+                    height / 8 - 20,
+                    ColorUtil.to32BitColor(255, 255, 0, 0));
+            final int alpha = (int) (200 * (Math.sin(OverlayOxygenWarning.screenTicks / 20.0F) * 0.5F + 0.5F)) + 5;
+            OverlayOxygenWarning.minecraft.fontRenderer.drawString(
+                    GCCoreUtil.translate("gui.oxygen.warning"),
+                    width / 4 - OverlayOxygenWarning.minecraft.fontRenderer
+                            .getStringWidth(GCCoreUtil.translate("gui.oxygen.warning")) / 2,
+                    height / 8,
+                    ColorUtil.to32BitColor(alpha, 255, 0, 0));
 
-        GL11.glPopMatrix();
-        if (ClientProxyCore.dashboardLoaded) DashboardHud.endRender();
+            GL11.glPopMatrix();
+        } finally {
+            if (ClientProxyCore.dashboardLoaded) DashboardHud.endRender();
+        }
     }
 }

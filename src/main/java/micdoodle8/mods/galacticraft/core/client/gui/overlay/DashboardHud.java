@@ -129,13 +129,16 @@ public final class DashboardHud {
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
         String count = String.valueOf(SAMPLE_COUNTDOWN);
         GL11.glPushMatrix();
-        GL11.glScalef(4, 4, 1);
-        font.drawString(
-                count,
-                screenWidth / 8 - font.getStringWidth(count) / 2,
-                screenHeight / 20,
-                ColorUtil.to32BitColor(255, 255, 0, 0));
-        GL11.glPopMatrix();
+        try {
+            GL11.glScalef(4, 4, 1);
+            font.drawString(
+                    count,
+                    screenWidth / 8 - font.getStringWidth(count) / 2,
+                    screenHeight / 20,
+                    ColorUtil.to32BitColor(255, 255, 0, 0));
+        } finally {
+            GL11.glPopMatrix();
+        }
     }
 
     /** Like the real one: the double size warning and the speed line below it. */
@@ -146,14 +149,17 @@ public final class DashboardHud {
         String speed = getSpeedLine(SAMPLE_LANDER_MOTION_Y);
 
         GL11.glPushMatrix();
-        GL11.glScalef(2, 2, 1);
-        font.drawString(
-                warning,
-                screenWidth / 4 - font.getStringWidth(warning) / 2,
-                screenHeight / 8 - 20,
-                ColorUtil.to32BitColor(255, 255, 0, 0));
-        font.drawString(pressKey, screenWidth / 4 - font.getStringWidth(pressKey) / 2, screenHeight / 8, 0xFFFFFF);
-        GL11.glPopMatrix();
+        try {
+            GL11.glScalef(2, 2, 1);
+            font.drawString(
+                    warning,
+                    screenWidth / 4 - font.getStringWidth(warning) / 2,
+                    screenHeight / 8 - 20,
+                    ColorUtil.to32BitColor(255, 255, 0, 0));
+            font.drawString(pressKey, screenWidth / 4 - font.getStringWidth(pressKey) / 2, screenHeight / 8, 0xFFFFFF);
+        } finally {
+            GL11.glPopMatrix();
+        }
         font.drawString(speed, screenWidth / 2 - font.getStringWidth(speed) / 2, screenHeight / 3, 0xFFFF00);
     }
 
