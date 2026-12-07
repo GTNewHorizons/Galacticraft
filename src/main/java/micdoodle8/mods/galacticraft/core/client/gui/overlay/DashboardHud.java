@@ -30,6 +30,8 @@ public final class DashboardHud {
     private static final int OXYGEN_HEIGHT = 47;
     private static final int OXYGEN_EDGE_MARGIN = 10;
     private static final int SAMPLE_COUNTDOWN = 10;
+    private static final double LANDER_WARNING_MOTION_Y = -2.0;
+    private static final double SAMPLE_LANDER_MOTION_Y = -2.5;
     private static final int ROCKET_ALTITUDE_WIDTH = 14;
     private static final int ROCKET_ALTITUDE_HEIGHT = 158;
 
@@ -56,6 +58,7 @@ public final class DashboardHud {
     private static boolean oxygenThermalWarning;
     private static int oxygenHeatLevel;
     private static int launchCountdown;
+    private static double landerMotionY;
 
     private DashboardHud() {}
 
@@ -108,7 +111,8 @@ public final class DashboardHud {
         return HudRegistry.beginRender(LAUNCH_COUNTDOWN, screenWidth, screenHeight);
     }
 
-    public static boolean beginLander(int screenWidth, int screenHeight) {
+    public static boolean beginLander(int screenWidth, int screenHeight, double motionY) {
+        landerMotionY = motionY;
         return HudRegistry.beginRender(LANDER, screenWidth, screenHeight);
     }
 
@@ -139,7 +143,7 @@ public final class DashboardHud {
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
         String warning = GCCoreUtil.translate("gui.warning");
         String pressKey = getPressKeyLine();
-        String speed = getSpeedLine();
+        String speed = getSpeedLine(SAMPLE_LANDER_MOTION_Y);
 
         GL11.glPushMatrix();
         GL11.glScalef(2, 2, 1);
@@ -207,12 +211,24 @@ public final class DashboardHud {
         return new HudBounds(screenWidth / 2 - width / 2, top, width, bottom - top);
     }
 
-    /** The two double size warning lines, plus the normal size speed line at a third of the screen height. */
+    /**
+     * The speed line at a third of the screen height, with the two double size warning lines above it while falling too
+     * fast. The real speed while it shows, otherwise the preview's.
+     */
     private static HudBounds getLanderBounds(int screenWidth, int screenHeight) {
+        double motionY = LANDER.isCurrentlyShowing() && landerMotionY != 0 ? landerMotionY : SAMPLE_LANDER_MOTION_Y;
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
-        int width = Math.max(2 * font.getStringWidth(getPressKeyLine()), font.getStringWidth(getSpeedLine()));
+        int speedWidth = font.getStringWidth(getSpeedLine(motionY));
+        int speedY = screenHeight / 3;
+        if (motionY >= LANDER_WARNING_MOTION_Y) {
+            return new HudBounds(screenWidth / 2 - speedWidth / 2, speedY, speedWidth, font.FONT_HEIGHT);
+        }
+
+        int warningWidth = 2 * Math
+                .max(font.getStringWidth(GCCoreUtil.translate("gui.warning")), font.getStringWidth(getPressKeyLine()));
+        int width = Math.max(speedWidth, warningWidth);
         int top = getWarningTop(screenHeight);
-        int bottom = Math.max(screenHeight / 3 + font.FONT_HEIGHT, top + font.FONT_HEIGHT * 2);
+        int bottom = Math.max(speedY + font.FONT_HEIGHT, screenHeight / 8 * 2 + font.FONT_HEIGHT * 2);
         return new HudBounds(screenWidth / 2 - width / 2, top, width, bottom - top);
     }
 
@@ -222,8 +238,11 @@ public final class DashboardHud {
                 + GCCoreUtil.translate("gui.lander.warning3");
     }
 
-    private static String getSpeedLine() {
-        return GCCoreUtil.translate("gui.lander.velocity") + ": -10.0 " + GCCoreUtil.translate("gui.lander.velocityu");
+    private static String getSpeedLine(double motionY) {
+        return GCCoreUtil.translate("gui.lander.velocity") + ": "
+                + Math.round(motionY * 1000) / 100.0D
+                + " "
+                + GCCoreUtil.translate("gui.lander.velocityu");
     }
 
     /** The warnings are drawn at double size, at {@code height / 8 - 20} in their scaled coordinates. */
