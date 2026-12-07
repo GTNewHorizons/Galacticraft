@@ -58,6 +58,9 @@ public final class DashboardHud {
                     ROCKET_ALTITUDE_WIDTH,
                     ROCKET_ALTITUDE_HEIGHT));
 
+    private static boolean oxygenThermalWarning;
+    private static int oxygenHeatLevel;
+
     private DashboardHud() {}
 
     /**
@@ -94,7 +97,9 @@ public final class DashboardHud {
     // Each overlay calls its begin right after resetting the matrix. False means the player hid it, so skip drawing it
     // and do not call endRender()
 
-    public static boolean beginOxygen(int screenWidth, int screenHeight) {
+    public static boolean beginOxygen(int screenWidth, int screenHeight, boolean thermalWarning, int heatLevel) {
+        oxygenThermalWarning = thermalWarning;
+        oxygenHeatLevel = heatLevel;
         return HudRegistry.beginRender(OXYGEN, screenWidth, screenHeight);
     }
 
@@ -163,9 +168,21 @@ public final class DashboardHud {
     private static HudBounds getOxygenBounds(int screenWidth, int screenHeight) {
         int x = ConfigManagerCore.oxygenIndicatorLeft ? OXYGEN_EDGE_MARGIN - 5
                 : screenWidth - OXYGEN_EDGE_MARGIN - OXYGEN_WIDTH;
-        int y = ConfigManagerCore.oxygenIndicatorBottom ? screenHeight - OXYGEN_HEIGHT - OXYGEN_EDGE_MARGIN
-                : OXYGEN_EDGE_MARGIN;
-        return new HudBounds(x, y, OXYGEN_WIDTH, OXYGEN_HEIGHT);
+        double gaugeTop = ConfigManagerCore.oxygenIndicatorBottom ? screenHeight - OXYGEN_HEIGHT - OXYGEN_EDGE_MARGIN
+                : OXYGEN_EDGE_MARGIN + 0.5;
+        int y = (int) gaugeTop;
+        if (!OXYGEN.isCurrentlyShowing() || !oxygenThermalWarning) {
+            return new HudBounds(x, y, OXYGEN_WIDTH, OXYGEN_HEIGHT);
+        }
+
+        FontRenderer font = Minecraft.getMinecraft().fontRenderer;
+        int textWidth = font.getStringWidth(GCCoreUtil.translate("gui.warning.invalidThermal"));
+        int textX = x - 3 - textWidth;
+        int heatLevelScaled = Math.min(Math.max(oxygenHeatLevel, 1), 45);
+        int textY = (int) (gaugeTop + 46.5) - heatLevelScaled - font.FONT_HEIGHT / 2 - 1;
+        int top = Math.min(y, textY);
+        int bottom = Math.max(y + OXYGEN_HEIGHT, textY + font.FONT_HEIGHT);
+        return new HudBounds(textX, top, x + OXYGEN_WIDTH - textX, bottom - top);
     }
 
     /** "Warning!" and the oxygen setup message, both double size and centered. */

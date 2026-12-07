@@ -37,7 +37,7 @@ public class OverlayOxygenTanks extends Overlay {
         final int i = scaledresolution.getScaledWidth();
         final int j = scaledresolution.getScaledHeight();
         OverlayOxygenTanks.minecraft.entityRenderer.setupOverlayRendering();
-        if (ClientProxyCore.dashboardLoaded && !DashboardHud.beginOxygen(i, j)) {
+        if (ClientProxyCore.dashboardLoaded && !DashboardHud.beginOxygen(i, j, invalid, heatLevel)) {
             return;
         }
         GL11.glEnable(GL11.GL_BLEND);
