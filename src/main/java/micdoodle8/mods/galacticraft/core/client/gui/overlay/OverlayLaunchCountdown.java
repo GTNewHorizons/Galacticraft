@@ -31,7 +31,7 @@ public class OverlayLaunchCountdown extends Overlay {
         final int width = scaledresolution.getScaledWidth();
         final int height = scaledresolution.getScaledHeight();
         OverlayLaunchCountdown.minecraft.entityRenderer.setupOverlayRendering();
-        if (ClientProxyCore.dashboardLoaded && !DashboardHud.beginLaunchCountdown(width, height)) {
+        if (ClientProxyCore.dashboardLoaded && !DashboardHud.beginLaunchCountdown(width, height, count)) {
             GL11.glEnable(GL11.GL_LIGHTING);
             return;
         }

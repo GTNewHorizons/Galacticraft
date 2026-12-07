@@ -29,8 +29,7 @@ public final class DashboardHud {
     private static final int OXYGEN_WIDTH = 54;
     private static final int OXYGEN_HEIGHT = 47;
     private static final int OXYGEN_EDGE_MARGIN = 10;
-    private static final int COUNTDOWN_WIDTH = 64;
-    private static final int COUNTDOWN_HEIGHT = 32;
+    private static final int SAMPLE_COUNTDOWN = 10;
     private static final int ROCKET_ALTITUDE_WIDTH = 14;
     private static final int ROCKET_ALTITUDE_HEIGHT = 158;
 
@@ -42,11 +41,7 @@ public final class DashboardHud {
 
     private static final HudElement LAUNCH_COUNTDOWN = new HudElement(
             "galacticraft:launch_countdown",
-            (screenWidth, screenHeight) -> new HudBounds(
-                    screenWidth / 2 - COUNTDOWN_WIDTH / 2,
-                    screenHeight / 20 * 4,
-                    COUNTDOWN_WIDTH,
-                    COUNTDOWN_HEIGHT));
+            DashboardHud::getLaunchCountdownBounds);
 
     private static final HudElement LANDER = new HudElement("galacticraft:lander", DashboardHud::getLanderBounds);
 
@@ -60,6 +55,7 @@ public final class DashboardHud {
 
     private static boolean oxygenThermalWarning;
     private static int oxygenHeatLevel;
+    private static int launchCountdown;
 
     private DashboardHud() {}
 
@@ -107,7 +103,8 @@ public final class DashboardHud {
         return HudRegistry.beginRender(OXYGEN_WARNING, screenWidth, screenHeight);
     }
 
-    public static boolean beginLaunchCountdown(int screenWidth, int screenHeight) {
+    public static boolean beginLaunchCountdown(int screenWidth, int screenHeight, int count) {
+        launchCountdown = count;
         return HudRegistry.beginRender(LAUNCH_COUNTDOWN, screenWidth, screenHeight);
     }
 
@@ -126,7 +123,7 @@ public final class DashboardHud {
     /** Like the real one: a red number at 4 times the normal text size. */
     private static void drawCountdownPreview(int screenWidth, int screenHeight) {
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
-        String count = "10";
+        String count = String.valueOf(SAMPLE_COUNTDOWN);
         GL11.glPushMatrix();
         GL11.glScalef(4, 4, 1);
         font.drawString(
@@ -162,6 +159,20 @@ public final class DashboardHud {
         Gui.drawRect(bounds.x + 2, bounds.y, bounds.getRight() - 2, bounds.getBottom(), 0xA0303030);
         int markerY = bounds.y + bounds.height / 2;
         Gui.drawRect(bounds.x, markerY - 3, bounds.getRight(), markerY + 3, 0xFFE0E0E0);
+    }
+
+    /**
+     * The number at 4 times the text size from 10 down, before that at twice the size and lower. The real number while
+     * it shows, otherwise the preview's.
+     */
+    private static HudBounds getLaunchCountdownBounds(int screenWidth, int screenHeight) {
+        int count = LAUNCH_COUNTDOWN.isCurrentlyShowing() ? launchCountdown : SAMPLE_COUNTDOWN;
+        FontRenderer font = Minecraft.getMinecraft().fontRenderer;
+        int textWidth = font.getStringWidth(String.valueOf(count));
+        int scale = count <= 10 ? 4 : 2;
+        int scaledY = count <= 10 ? screenHeight / 20 : screenHeight / 8;
+        int x = (screenWidth / (2 * scale) - textWidth / 2) * scale;
+        return new HudBounds(x, scaledY * scale, textWidth * scale, (font.FONT_HEIGHT - 1) * scale);
     }
 
     /** The gauge's warning arrow sticks out 5 pixels on the left. */
