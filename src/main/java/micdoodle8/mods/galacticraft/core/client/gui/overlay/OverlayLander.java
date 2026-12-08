@@ -9,9 +9,9 @@ import org.lwjgl.opengl.GL11;
 import cpw.mods.fml.client.FMLClientHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.tick.KeyHandlerClient;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
+import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
 @SideOnly(Side.CLIENT)
@@ -34,7 +34,8 @@ public class OverlayLander extends Overlay {
         final int height = scaledresolution.getScaledHeight();
         OverlayLander.minecraft.entityRenderer.setupOverlayRendering();
         final double motionY = OverlayLander.minecraft.thePlayer.ridingEntity.motionY;
-        if (ClientProxyCore.dashboardLoaded && (motionY == 0.0D || !DashboardHud.beginLander(width, height, motionY))) {
+        if (CompatibilityManager.isDashboardLoaded()
+                && (motionY == 0.0D || !DashboardHud.beginLander(width, height, motionY))) {
             return;
         }
         try {
@@ -82,7 +83,7 @@ public class OverlayLander extends Overlay {
                         color);
             }
         } finally {
-            if (ClientProxyCore.dashboardLoaded) DashboardHud.endRender();
+            if (CompatibilityManager.isDashboardLoaded()) DashboardHud.endRender();
         }
     }
 }

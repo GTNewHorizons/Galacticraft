@@ -11,8 +11,8 @@ import cpw.mods.fml.client.FMLClientHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
+import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
 @SideOnly(Side.CLIENT)
@@ -36,7 +36,7 @@ public class OverlayOxygenTanks extends Overlay {
         final int i = scaledresolution.getScaledWidth();
         final int j = scaledresolution.getScaledHeight();
         OverlayOxygenTanks.minecraft.entityRenderer.setupOverlayRendering();
-        if (ClientProxyCore.dashboardLoaded && !DashboardHud.beginOxygen(i, j, invalid, heatLevel)) {
+        if (CompatibilityManager.isDashboardLoaded() && !DashboardHud.beginOxygen(i, j, invalid, heatLevel)) {
             return;
         }
         try {
@@ -274,7 +274,7 @@ public class OverlayOxygenTanks extends Overlay {
                         ColorUtil.to32BitColor(255, 255, 10, 10));
             }
         } finally {
-            if (ClientProxyCore.dashboardLoaded) DashboardHud.endRender();
+            if (CompatibilityManager.isDashboardLoaded()) DashboardHud.endRender();
         }
     }
 }

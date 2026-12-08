@@ -15,7 +15,7 @@ import org.lwjgl.opengl.GL11;
 import cpw.mods.fml.client.FMLClientHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
+import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 
 @SideOnly(Side.CLIENT)
 public class OverlayRocket extends Overlay {
@@ -37,7 +37,7 @@ public class OverlayRocket extends Overlay {
         final int width = scaledresolution.getScaledWidth();
         final int height = scaledresolution.getScaledHeight();
         OverlayRocket.minecraft.entityRenderer.setupOverlayRendering();
-        if (ClientProxyCore.dashboardLoaded && !DashboardHud.beginRocketAltitude(width, height)) {
+        if (CompatibilityManager.isDashboardLoaded() && !DashboardHud.beginRocketAltitude(width, height)) {
             return;
         }
         try {
@@ -141,7 +141,7 @@ public class OverlayRocket extends Overlay {
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glEnable(GL11.GL_LIGHTING);
         } finally {
-            if (ClientProxyCore.dashboardLoaded) DashboardHud.endRender();
+            if (CompatibilityManager.isDashboardLoaded()) DashboardHud.endRender();
         }
     }
 }

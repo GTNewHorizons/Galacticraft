@@ -9,8 +9,8 @@ import cpw.mods.fml.client.FMLClientHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import micdoodle8.mods.galacticraft.api.prefab.entity.EntitySpaceshipBase;
-import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
+import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 
 @SideOnly(Side.CLIENT)
 public class OverlayLaunchCountdown extends Overlay {
@@ -30,7 +30,7 @@ public class OverlayLaunchCountdown extends Overlay {
         final int width = scaledresolution.getScaledWidth();
         final int height = scaledresolution.getScaledHeight();
         OverlayLaunchCountdown.minecraft.entityRenderer.setupOverlayRendering();
-        if (ClientProxyCore.dashboardLoaded && !DashboardHud.beginLaunchCountdown(width, height, count)) {
+        if (CompatibilityManager.isDashboardLoaded() && !DashboardHud.beginLaunchCountdown(width, height, count)) {
             GL11.glEnable(GL11.GL_LIGHTING);
             return;
         }
@@ -60,7 +60,7 @@ public class OverlayLaunchCountdown extends Overlay {
             GL11.glPopMatrix();
             GL11.glEnable(GL11.GL_LIGHTING);
         } finally {
-            if (ClientProxyCore.dashboardLoaded) DashboardHud.endRender();
+            if (CompatibilityManager.isDashboardLoaded()) DashboardHud.endRender();
         }
     }
 }

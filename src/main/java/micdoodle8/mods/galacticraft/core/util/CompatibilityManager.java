@@ -22,6 +22,7 @@ public class CompatibilityManager {
     private static boolean modMatterOverdriveLoaded;
     private static boolean modGTLoaded;
     private static boolean lwjgl3Loaded;
+    private static boolean dashboardLoaded;
     private static Method androidPlayerGet;
     private static Method androidPlayerIsAndroid;
     public static Class<? extends BlockContainer> classBCBlockGenericPipe = null;
@@ -81,6 +82,10 @@ public class CompatibilityManager {
 
         if (Loader.isModLoaded("lwjgl3ify")) {
             lwjgl3Loaded = true;
+        }
+
+        if (Loader.isModLoaded("dashboard")) {
+            dashboardLoaded = true;
         }
     }
 
@@ -187,5 +192,9 @@ public class CompatibilityManager {
     /** Required before loading {@link MicroblockCompat}. */
     public static boolean isFMPMicroblockLoaded() {
         return Loader.isModLoaded("ForgeMicroblock");
+    }
+
+    public static boolean isDashboardLoaded() {
+        return dashboardLoaded;
     }
 }

@@ -9,8 +9,8 @@ import org.lwjgl.opengl.GL11;
 import cpw.mods.fml.client.FMLClientHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
+import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
 @SideOnly(Side.CLIENT)
@@ -32,7 +32,7 @@ public class OverlayOxygenWarning extends Overlay {
         final int width = scaledresolution.getScaledWidth();
         final int height = scaledresolution.getScaledHeight();
         OverlayOxygenWarning.minecraft.entityRenderer.setupOverlayRendering();
-        if (ClientProxyCore.dashboardLoaded && !DashboardHud.beginOxygenWarning(width, height)) {
+        if (CompatibilityManager.isDashboardLoaded() && !DashboardHud.beginOxygenWarning(width, height)) {
             return;
         }
         try {
@@ -59,7 +59,7 @@ public class OverlayOxygenWarning extends Overlay {
 
             GL11.glPopMatrix();
         } finally {
-            if (ClientProxyCore.dashboardLoaded) DashboardHud.endRender();
+            if (CompatibilityManager.isDashboardLoaded()) DashboardHud.endRender();
         }
     }
 }
