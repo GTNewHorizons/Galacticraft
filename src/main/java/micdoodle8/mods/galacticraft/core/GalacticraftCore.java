@@ -224,10 +224,6 @@ public class GalacticraftCore {
         isGalaxySpaceLoaded = Loader.isModLoaded(Constants.MOD_ID_GALAXYSPACE);
         GCCoreUtil.nextID = 0;
 
-        if (Loader.isModLoaded("SmartMoving")) {
-            isHeightConflictingModInstalled = true;
-        }
-
         if (Loader.isModLoaded("witchery")) {
             isHeightConflictingModInstalled = true;
         }

@@ -21,7 +21,6 @@ import cpw.mods.fml.client.FMLClientHandler;
 import micdoodle8.mods.galacticraft.api.entity.ICameraZoomEntity;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.core.blocks.GCBlocks;
-import micdoodle8.mods.galacticraft.core.client.model.ModelPlayerBaseGC;
 import micdoodle8.mods.galacticraft.core.client.render.entities.RenderPlayerGC.RotatePlayerEvent;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityMulti;
@@ -150,7 +149,7 @@ public class RenderPlayerBaseGC extends RenderPlayerBase {
                 GL11.glRotatef(par1AbstractClientPlayer.getBedOrientationInDegrees(), 0.0F, 1.0F, 0.0F);
                 GL11.glRotatef(this.getDeathMaxRotation(par1AbstractClientPlayer), 0.0F, 0.0F, 1.0F);
                 GL11.glRotatef(270.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glTranslatef(0, 0, ModelPlayerBaseGC.isSmartMovingLoaded ? 3 : 2);
+                GL11.glTranslatef(0, 0, 2);
             } else if (event.shouldRotate == null) {
                 GL11.glRotatef(par1AbstractClientPlayer.getBedOrientationInDegrees(), 0.0F, 1.0F, 0.0F);
             } else if (event.shouldRotate) {

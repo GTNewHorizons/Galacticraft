@@ -30,7 +30,7 @@ import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.wrappers.PlayerGearData;
 
 /**
- * This renders the Galacticraft equipment, if RenderPlayerAPI / Smart Moving are not installed.
+ * This renders the Galacticraft equipment, if RenderPlayerAPI is not installed.
  * <p>
  * This also adjusts player limb positions (etc) of the vanilla player prior to rendering the player. for example
  * holding both hands overhead when holding a rocket.

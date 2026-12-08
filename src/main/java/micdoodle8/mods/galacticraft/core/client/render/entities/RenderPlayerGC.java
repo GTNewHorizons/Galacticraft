@@ -17,7 +17,6 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 
 import org.lwjgl.opengl.GL11;
 
-import cpw.mods.fml.common.Loader;
 import micdoodle8.mods.galacticraft.api.entity.ICameraZoomEntity;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
@@ -46,7 +45,6 @@ public class RenderPlayerGC extends RenderPlayer {
     private static final ResourceLocation thermalPaddingTexture0;
     private static final ResourceLocation thermalPaddingTexture1;
     public static boolean flagThermalOverride = false;
-    private static Boolean isSmartRenderLoaded = null;
 
     static {
         modelThermalPadding = new ModelPlayerGC(0.25F);
@@ -70,11 +68,7 @@ public class RenderPlayerGC extends RenderPlayer {
     public static void renderModelS(RendererLivingEntity inst, EntityLivingBase par1EntityLivingBase, float par2,
             float par3, float par4, float par5, float par6, float par7) {
         if (inst instanceof RenderPlayer thisInst) {
-            if (isSmartRenderLoaded == null) {
-                isSmartRenderLoaded = Loader.isModLoaded("SmartRender");
-            }
-
-            if (RenderPlayerGC.thermalPaddingTexture0 != null && !isSmartRenderLoaded) {
+            if (RenderPlayerGC.thermalPaddingTexture0 != null) {
                 final PlayerGearData gearData = ClientProxyCore.playerItemData
                         .get(par1EntityLivingBase.getCommandSenderName());
 

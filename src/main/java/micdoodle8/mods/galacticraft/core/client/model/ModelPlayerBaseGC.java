@@ -1,11 +1,9 @@
 package micdoodle8.mods.galacticraft.core.client.model;
 
-import java.lang.reflect.Constructor;
 import java.util.List;
 
 import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.entity.EntityClientPlayerMP;
-import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.renderer.entity.Render;
@@ -17,15 +15,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
-import net.smart.render.playerapi.SmartRender;
 
 import org.lwjgl.opengl.GL11;
 
-import api.player.model.ModelPlayer;
 import api.player.model.ModelPlayerAPI;
 import api.player.model.ModelPlayerBase;
 import cpw.mods.fml.client.FMLClientHandler;
-import cpw.mods.fml.common.Loader;
 import micdoodle8.mods.galacticraft.api.item.IHoldableItem;
 import micdoodle8.mods.galacticraft.api.prefab.entity.EntityTieredRocket;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
@@ -50,73 +45,23 @@ public class ModelPlayerBaseGC extends ModelPlayerBase {
 
     private boolean usingParachute;
 
-    public static AbstractClientPlayer playerRendering;
-    protected static PlayerGearData currentGearData;
-
     public static final ResourceLocation oxygenMaskTexture = new ResourceLocation(
             GalacticraftCore.ASSET_PREFIX,
             "textures/model/oxygen.png");
     public static final ResourceLocation playerTexture = new ResourceLocation(
             GalacticraftCore.ASSET_PREFIX,
             "textures/model/player.png");
-    public static final ResourceLocation frequencyModuleTexture = new ResourceLocation(
-            GalacticraftCore.ASSET_PREFIX,
-            "textures/model/frequencyModule.png");
-
-    public static boolean isSmartMovingLoaded;
-    private static Class<? extends ModelRenderer> modelRotationGCSmartMoving;
-    private static Constructor<? extends ModelRenderer> modelRotationGCSmartMovingInit;
-
-    static {
-        isSmartMovingLoaded = Loader.isModLoaded("SmartRender");
-        if (isSmartMovingLoaded) {
-            try {
-                modelRotationGCSmartMoving = (Class<? extends ModelRenderer>) Class
-                        .forName("micdoodle8.mods.galacticraft.core.client.model.ModelRotationRendererGC");
-                modelRotationGCSmartMovingInit = modelRotationGCSmartMoving
-                        .getConstructor(ModelBase.class, int.class, int.class, ModelRenderer.class, int.class);
-            } catch (final Exception e) {
-                e.printStackTrace();
-            }
-        }
-    }
 
     /**
      * This is used in place of ModelPlayerGC whenever RenderPlayerAPI is installed It adjusts player limb positions to
-     * match Galacticraft movement, arms overhead etc (the arm adjustments take effect even when Smart Moving is
-     * installed)
+     * match Galacticraft movement, arms overhead etc
      * <p>
-     * It also renders the Galacticraft equipment, if RenderPlayerAPI but not Smart Moving is installed
+     * It also renders the Galacticraft equipment
      *
      * @param modelPlayerAPI
      */
     public ModelPlayerBaseGC(ModelPlayerAPI modelPlayerAPI) {
         super(modelPlayerAPI);
-    }
-
-    private ModelRenderer createModelRenderer(ModelPlayer player, int texOffsetX, int texOffsetY, int type) {
-        if (isSmartMovingLoaded) {
-            try {
-                return switch (type) {
-                    case 0, 15 -> modelRotationGCSmartMovingInit.newInstance(
-                            player,
-                            texOffsetX,
-                            texOffsetY,
-                            SmartRender.getPlayerBase(this.modelPlayer).getHead(),
-                            type);
-                    default -> modelRotationGCSmartMovingInit.newInstance(
-                            player,
-                            texOffsetX,
-                            texOffsetY,
-                            SmartRender.getPlayerBase(this.modelPlayer).getBody(),
-                            type);
-                };
-            } catch (final Exception e) {
-                e.printStackTrace();
-            }
-        }
-
-        return new ModelRenderer(player, texOffsetX, texOffsetY);
     }
 
     private void init() {
@@ -128,165 +73,165 @@ public class ModelPlayerBaseGC extends ModelPlayerBase {
         final ModelBiped modelBipedMain = ((RenderPlayer) render).modelBipedMain;
 
         if (this.modelPlayer.equals(modelBipedMain)) {
-            this.oxygenMask = this.createModelRenderer(this.modelPlayer, 0, 0, 0);
+            this.oxygenMask = new ModelRenderer(this.modelPlayer, 0, 0);
             this.oxygenMask.addBox(-4.0F, -8.0F, -4.0F, 8, 8, 8, 1);
             this.oxygenMask.setRotationPoint(0.0F, 0.0F + 0.0F, 0.0F);
 
-            this.parachute[0] = this.createModelRenderer(this.modelPlayer, 0, 0, 1).setTextureSize(512, 256);
+            this.parachute[0] = new ModelRenderer(this.modelPlayer, 0, 0).setTextureSize(512, 256);
             this.parachute[0].addBox(-20.0F, -45.0F, -20.0F, 10, 2, 40, var1);
             this.parachute[0].setRotationPoint(15.0F, 4.0F, 0.0F);
             this.parachute[0].rotateAngleZ = (float) (30F * (Math.PI / 180F));
-            this.parachute[1] = this.createModelRenderer(this.modelPlayer, 0, 42, 1).setTextureSize(512, 256);
+            this.parachute[1] = new ModelRenderer(this.modelPlayer, 0, 42).setTextureSize(512, 256);
             this.parachute[1].addBox(-20.0F, -45.0F, -20.0F, 40, 2, 40, var1);
             this.parachute[1].setRotationPoint(0.0F, 0.0F, 0.0F);
-            this.parachute[2] = this.createModelRenderer(this.modelPlayer, 0, 0, 1).setTextureSize(512, 256);
+            this.parachute[2] = new ModelRenderer(this.modelPlayer, 0, 0).setTextureSize(512, 256);
             this.parachute[2].addBox(-20.0F, -45.0F, -20.0F, 10, 2, 40, var1);
             this.parachute[2].setRotationPoint(11F, -11, 0.0F);
             this.parachute[2].rotateAngleZ = (float) -(30F * (Math.PI / 180F));
 
-            this.parachuteStrings[0] = this.createModelRenderer(this.modelPlayer, 100, 0, 1).setTextureSize(512, 256);
+            this.parachuteStrings[0] = new ModelRenderer(this.modelPlayer, 100, 0).setTextureSize(512, 256);
             this.parachuteStrings[0].addBox(-0.5F, 0.0F, -0.5F, 1, 40, 1, var1);
             this.parachuteStrings[0].rotateAngleZ = (float) (155F * (Math.PI / 180F));
             this.parachuteStrings[0].rotateAngleX = (float) (23F * (Math.PI / 180F));
             this.parachuteStrings[0].setRotationPoint(-9.0F, -7.0F, 2.0F);
-            this.parachuteStrings[1] = this.createModelRenderer(this.modelPlayer, 100, 0, 1).setTextureSize(512, 256);
+            this.parachuteStrings[1] = new ModelRenderer(this.modelPlayer, 100, 0).setTextureSize(512, 256);
             this.parachuteStrings[1].addBox(-0.5F, 0.0F, -0.5F, 1, 40, 1, var1);
             this.parachuteStrings[1].rotateAngleZ = (float) (155F * (Math.PI / 180F));
             this.parachuteStrings[1].rotateAngleX = (float) -(23F * (Math.PI / 180F));
             this.parachuteStrings[1].setRotationPoint(-9.0F, -7.0F, 2.0F);
-            this.parachuteStrings[2] = this.createModelRenderer(this.modelPlayer, 100, 0, 1).setTextureSize(512, 256);
+            this.parachuteStrings[2] = new ModelRenderer(this.modelPlayer, 100, 0).setTextureSize(512, 256);
             this.parachuteStrings[2].addBox(-0.5F, 0.0F, -0.5F, 1, 40, 1, var1);
             this.parachuteStrings[2].rotateAngleZ = (float) -(155F * (Math.PI / 180F));
             this.parachuteStrings[2].rotateAngleX = (float) (23F * (Math.PI / 180F));
             this.parachuteStrings[2].setRotationPoint(9.0F, -7.0F, 2.0F);
-            this.parachuteStrings[3] = this.createModelRenderer(this.modelPlayer, 100, 0, 1).setTextureSize(512, 256);
+            this.parachuteStrings[3] = new ModelRenderer(this.modelPlayer, 100, 0).setTextureSize(512, 256);
             this.parachuteStrings[3].addBox(-0.5F, 0.0F, -0.5F, 1, 40, 1, var1);
             this.parachuteStrings[3].rotateAngleZ = (float) -(155F * (Math.PI / 180F));
             this.parachuteStrings[3].rotateAngleX = (float) -(23F * (Math.PI / 180F));
             this.parachuteStrings[3].setRotationPoint(9.0F, -7.0F, 2.0F);
 
-            this.tubes[0][0] = this.createModelRenderer(this.modelPlayer, 0, 0, 2);
+            this.tubes[0][0] = new ModelRenderer(this.modelPlayer, 0, 0);
             this.tubes[0][0].addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, var1);
             this.tubes[0][0].setRotationPoint(2F, 3F, 5.8F);
             this.tubes[0][0].setTextureSize(128, 64);
             this.tubes[0][0].mirror = true;
-            this.tubes[0][1] = this.createModelRenderer(this.modelPlayer, 0, 0, 2);
+            this.tubes[0][1] = new ModelRenderer(this.modelPlayer, 0, 0);
             this.tubes[0][1].addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, var1);
             this.tubes[0][1].setRotationPoint(2F, 2F, 6.8F);
             this.tubes[0][1].setTextureSize(128, 64);
             this.tubes[0][1].mirror = true;
-            this.tubes[0][2] = this.createModelRenderer(this.modelPlayer, 0, 0, 2);
+            this.tubes[0][2] = new ModelRenderer(this.modelPlayer, 0, 0);
             this.tubes[0][2].addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, var1);
             this.tubes[0][2].setRotationPoint(2F, 1F, 6.8F);
             this.tubes[0][2].setTextureSize(128, 64);
             this.tubes[0][2].mirror = true;
-            this.tubes[0][3] = this.createModelRenderer(this.modelPlayer, 0, 0, 2);
+            this.tubes[0][3] = new ModelRenderer(this.modelPlayer, 0, 0);
             this.tubes[0][3].addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, var1);
             this.tubes[0][3].setRotationPoint(2F, 0F, 6.8F);
             this.tubes[0][3].setTextureSize(128, 64);
             this.tubes[0][3].mirror = true;
-            this.tubes[0][4] = this.createModelRenderer(this.modelPlayer, 0, 0, 2);
+            this.tubes[0][4] = new ModelRenderer(this.modelPlayer, 0, 0);
             this.tubes[0][4].addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, var1);
             this.tubes[0][4].setRotationPoint(2F, -1F, 6.8F);
             this.tubes[0][4].setTextureSize(128, 64);
             this.tubes[0][4].mirror = true;
-            this.tubes[0][5] = this.createModelRenderer(this.modelPlayer, 0, 0, 2);
+            this.tubes[0][5] = new ModelRenderer(this.modelPlayer, 0, 0);
             this.tubes[0][5].addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, var1);
             this.tubes[0][5].setRotationPoint(2F, -2F, 5.8F);
             this.tubes[0][5].setTextureSize(128, 64);
             this.tubes[0][5].mirror = true;
-            this.tubes[0][6] = this.createModelRenderer(this.modelPlayer, 0, 0, 2);
+            this.tubes[0][6] = new ModelRenderer(this.modelPlayer, 0, 0);
             this.tubes[0][6].addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, var1);
             this.tubes[0][6].setRotationPoint(2F, -3F, 4.8F);
             this.tubes[0][6].setTextureSize(128, 64);
             this.tubes[0][6].mirror = true;
 
-            this.tubes[1][0] = this.createModelRenderer(this.modelPlayer, 0, 0, 2);
+            this.tubes[1][0] = new ModelRenderer(this.modelPlayer, 0, 0);
             this.tubes[1][0].addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, var1);
             this.tubes[1][0].setRotationPoint(-2F, 3F, 5.8F);
             this.tubes[1][0].setTextureSize(128, 64);
             this.tubes[1][0].mirror = true;
-            this.tubes[1][1] = this.createModelRenderer(this.modelPlayer, 0, 0, 2);
+            this.tubes[1][1] = new ModelRenderer(this.modelPlayer, 0, 0);
             this.tubes[1][1].addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, var1);
             this.tubes[1][1].setRotationPoint(-2F, 2F, 6.8F);
             this.tubes[1][1].setTextureSize(128, 64);
             this.tubes[1][1].mirror = true;
-            this.tubes[1][2] = this.createModelRenderer(this.modelPlayer, 0, 0, 2);
+            this.tubes[1][2] = new ModelRenderer(this.modelPlayer, 0, 0);
             this.tubes[1][2].addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, var1);
             this.tubes[1][2].setRotationPoint(-2F, 1F, 6.8F);
             this.tubes[1][2].setTextureSize(128, 64);
             this.tubes[1][2].mirror = true;
-            this.tubes[1][3] = this.createModelRenderer(this.modelPlayer, 0, 0, 2);
+            this.tubes[1][3] = new ModelRenderer(this.modelPlayer, 0, 0);
             this.tubes[1][3].addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, var1);
             this.tubes[1][3].setRotationPoint(-2F, 0F, 6.8F);
             this.tubes[1][3].setTextureSize(128, 64);
             this.tubes[1][3].mirror = true;
-            this.tubes[1][4] = this.createModelRenderer(this.modelPlayer, 0, 0, 2);
+            this.tubes[1][4] = new ModelRenderer(this.modelPlayer, 0, 0);
             this.tubes[1][4].addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, var1);
             this.tubes[1][4].setRotationPoint(-2F, -1F, 6.8F);
             this.tubes[1][4].setTextureSize(128, 64);
             this.tubes[1][4].mirror = true;
-            this.tubes[1][5] = this.createModelRenderer(this.modelPlayer, 0, 0, 2);
+            this.tubes[1][5] = new ModelRenderer(this.modelPlayer, 0, 0);
             this.tubes[1][5].addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, var1);
             this.tubes[1][5].setRotationPoint(-2F, -2F, 5.8F);
             this.tubes[1][5].setTextureSize(128, 64);
             this.tubes[1][5].mirror = true;
-            this.tubes[1][6] = this.createModelRenderer(this.modelPlayer, 0, 0, 2);
+            this.tubes[1][6] = new ModelRenderer(this.modelPlayer, 0, 0);
             this.tubes[1][6].addBox(-0.5F, -0.5F, -0.5F, 1, 1, 1, var1);
             this.tubes[1][6].setRotationPoint(-2F, -3F, 4.8F);
             this.tubes[1][6].setTextureSize(128, 64);
             this.tubes[1][6].mirror = true;
 
-            this.greenOxygenTanks[0] = this.createModelRenderer(this.modelPlayer, 4, 0, 3);
+            this.greenOxygenTanks[0] = new ModelRenderer(this.modelPlayer, 4, 0);
             this.greenOxygenTanks[0].addBox(-1.5F, 0F, -1.5F, 3, 7, 3, var1);
             this.greenOxygenTanks[0].setRotationPoint(2F, 2F, 3.8F);
             this.greenOxygenTanks[0].mirror = true;
-            this.greenOxygenTanks[1] = this.createModelRenderer(this.modelPlayer, 4, 0, 4);
+            this.greenOxygenTanks[1] = new ModelRenderer(this.modelPlayer, 4, 0);
             this.greenOxygenTanks[1].addBox(-1.5F, 0F, -1.5F, 3, 7, 3, var1);
             this.greenOxygenTanks[1].setRotationPoint(-2F, 2F, 3.8F);
             this.greenOxygenTanks[1].mirror = true;
 
-            this.orangeOxygenTanks[0] = this.createModelRenderer(this.modelPlayer, 16, 0, 5);
+            this.orangeOxygenTanks[0] = new ModelRenderer(this.modelPlayer, 16, 0);
             this.orangeOxygenTanks[0].addBox(-1.5F, 0F, -1.5F, 3, 7, 3, var1);
             this.orangeOxygenTanks[0].setRotationPoint(2F, 2F, 3.8F);
             this.orangeOxygenTanks[0].mirror = true;
-            this.orangeOxygenTanks[1] = this.createModelRenderer(this.modelPlayer, 16, 0, 6);
+            this.orangeOxygenTanks[1] = new ModelRenderer(this.modelPlayer, 16, 0);
             this.orangeOxygenTanks[1].addBox(-1.5F, 0F, -1.5F, 3, 7, 3, var1);
             this.orangeOxygenTanks[1].setRotationPoint(-2F, 2F, 3.8F);
             this.orangeOxygenTanks[1].mirror = true;
 
-            this.redOxygenTanks[0] = this.createModelRenderer(this.modelPlayer, 28, 0, 7);
+            this.redOxygenTanks[0] = new ModelRenderer(this.modelPlayer, 28, 0);
             this.redOxygenTanks[0].addBox(-1.5F, 0F, -1.5F, 3, 7, 3, var1);
             this.redOxygenTanks[0].setRotationPoint(2F, 2F, 3.8F);
             this.redOxygenTanks[0].mirror = true;
-            this.redOxygenTanks[1] = this.createModelRenderer(this.modelPlayer, 28, 0, 8);
+            this.redOxygenTanks[1] = new ModelRenderer(this.modelPlayer, 28, 0);
             this.redOxygenTanks[1].addBox(-1.5F, 0F, -1.5F, 3, 7, 3, var1);
             this.redOxygenTanks[1].setRotationPoint(-2F, 2F, 3.8F);
             this.redOxygenTanks[1].mirror = true;
 
-            this.blueOxygenTanks[0] = this.createModelRenderer(this.modelPlayer, 40, 0, 9);
+            this.blueOxygenTanks[0] = new ModelRenderer(this.modelPlayer, 40, 0);
             this.blueOxygenTanks[0].addBox(-1.5F, 0F, -1.5F, 3, 7, 3, var1);
             this.blueOxygenTanks[0].setRotationPoint(2F, 2F, 3.8F);
             this.blueOxygenTanks[0].mirror = true;
-            this.blueOxygenTanks[1] = this.createModelRenderer(this.modelPlayer, 40, 0, 10);
+            this.blueOxygenTanks[1] = new ModelRenderer(this.modelPlayer, 40, 0);
             this.blueOxygenTanks[1].addBox(-1.5F, 0F, -1.5F, 3, 7, 3, var1);
             this.blueOxygenTanks[1].setRotationPoint(-2F, 2F, 3.8F);
             this.blueOxygenTanks[1].mirror = true;
 
-            this.violetOxygenTanks[0] = this.createModelRenderer(this.modelPlayer, 52, 0, 11);
+            this.violetOxygenTanks[0] = new ModelRenderer(this.modelPlayer, 52, 0);
             this.violetOxygenTanks[0].addBox(-1.5F, 0F, -1.5F, 3, 7, 3, var1);
             this.violetOxygenTanks[0].setRotationPoint(2F, 2F, 3.8F);
             this.violetOxygenTanks[0].mirror = true;
-            this.violetOxygenTanks[1] = this.createModelRenderer(this.modelPlayer, 52, 0, 12);
+            this.violetOxygenTanks[1] = new ModelRenderer(this.modelPlayer, 52, 0);
             this.violetOxygenTanks[1].addBox(-1.5F, 0F, -1.5F, 3, 7, 3, var1);
             this.violetOxygenTanks[1].setRotationPoint(-2F, 2F, 3.8F);
             this.violetOxygenTanks[1].mirror = true;
 
-            this.grayOxygenTanks[0] = this.createModelRenderer(this.modelPlayer, 4, 10, 13);
+            this.grayOxygenTanks[0] = new ModelRenderer(this.modelPlayer, 4, 10);
             this.grayOxygenTanks[0].addBox(-1.5F, 0F, -1.5F, 3, 7, 3, var1);
             this.grayOxygenTanks[0].setRotationPoint(2F, 2F, 3.8F);
             this.grayOxygenTanks[0].mirror = true;
-            this.grayOxygenTanks[1] = this.createModelRenderer(this.modelPlayer, 4, 10, 14);
+            this.grayOxygenTanks[1] = new ModelRenderer(this.modelPlayer, 4, 10);
             this.grayOxygenTanks[1].addBox(-1.5F, 0F, -1.5F, 3, 7, 3, var1);
             this.grayOxygenTanks[1].setRotationPoint(-2F, 2F, 3.8F);
             this.grayOxygenTanks[1].mirror = true;
@@ -312,10 +257,7 @@ public class ModelPlayerBaseGC extends ModelPlayerBase {
         if (gearData != null) {
             this.usingParachute = gearData.getParachute() != null;
         }
-        playerRendering = (AbstractClientPlayer) var1;
-        currentGearData = ClientProxyCore.playerItemData.get(playerRendering.getCommandSenderName());
-
-        if (currentGearData == null) {
+        if (gearData == null) {
             final String id = player.getGameProfile().getName();
 
             if (!ClientProxyCore.gearDataRequests.contains(id)) {
@@ -433,13 +375,10 @@ public class ModelPlayerBaseGC extends ModelPlayerBase {
     public void afterRender(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
         super.afterRender(var1, var2, var3, var4, var5, var6, var7);
 
-        // Smart Moving will render through ModelRotationRendererGC instead
-
         // Deal with RenderPlayerAPIEnhancer calling this for skeletons etc
         // Do not render GC equipment on top of armor - only on top of player - see
         // .init() method
-        if (ModelPlayerBaseGC.isSmartMovingLoaded || !(var1 instanceof EntityPlayer player)
-                || this.oxygenMask == null) {
+        if (!(var1 instanceof EntityPlayer player) || this.oxygenMask == null) {
             return;
         }
 
