@@ -26,7 +26,7 @@ public class OverlayOxygenWarning extends Overlay {
      */
     public static void renderOxygenWarningOverlay() {
         OverlayOxygenWarning.screenTicks++;
-        final ScaledResolution scaledresolution = ClientUtil.getScaledRes(
+        final ScaledResolution scaledresolution = new ScaledResolution(
                 OverlayOxygenWarning.minecraft,
                 OverlayOxygenWarning.minecraft.displayWidth,
                 OverlayOxygenWarning.minecraft.displayHeight);

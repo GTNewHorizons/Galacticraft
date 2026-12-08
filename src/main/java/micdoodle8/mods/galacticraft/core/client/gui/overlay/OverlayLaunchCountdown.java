@@ -24,7 +24,7 @@ public class OverlayLaunchCountdown extends Overlay {
 
         count = (int) Math.floor(count / 10.0F);
 
-        final ScaledResolution scaledresolution = ClientUtil.getScaledRes(
+        final ScaledResolution scaledresolution = new ScaledResolution(
                 OverlayLaunchCountdown.minecraft,
                 OverlayLaunchCountdown.minecraft.displayWidth,
                 OverlayLaunchCountdown.minecraft.displayHeight);

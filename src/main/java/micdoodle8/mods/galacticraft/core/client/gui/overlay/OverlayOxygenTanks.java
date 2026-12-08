@@ -30,7 +30,7 @@ public class OverlayOxygenTanks extends Overlay {
      */
     public static void renderOxygenTankIndicator(int heatLevel, int oxygenInTank1, int oxygenInTank2, boolean right,
             boolean top, boolean invalid) {
-        final ScaledResolution scaledresolution = ClientUtil.getScaledRes(
+        final ScaledResolution scaledresolution = new ScaledResolution(
                 OverlayOxygenTanks.minecraft,
                 OverlayOxygenTanks.minecraft.displayWidth,
                 OverlayOxygenTanks.minecraft.displayHeight);

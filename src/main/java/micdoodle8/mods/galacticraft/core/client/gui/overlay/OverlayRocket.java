@@ -31,7 +31,7 @@ public class OverlayRocket extends Overlay {
             return;
         }
 
-        final ScaledResolution scaledresolution = ClientUtil.getScaledRes(
+        final ScaledResolution scaledresolution = new ScaledResolution(
                 OverlayRocket.minecraft,
                 OverlayRocket.minecraft.displayWidth,
                 OverlayRocket.minecraft.displayHeight);
