@@ -8,7 +8,6 @@ import net.minecraft.client.renderer.entity.RenderPlayer;
 import net.minecraft.client.renderer.entity.RendererLivingEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.ResourceLocation;
@@ -21,7 +20,6 @@ import micdoodle8.mods.galacticraft.api.entity.ICameraZoomEntity;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
 import micdoodle8.mods.galacticraft.core.blocks.GCBlocks;
-import micdoodle8.mods.galacticraft.core.client.model.ModelPlayerGC;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityMulti;
 import micdoodle8.mods.galacticraft.core.wrappers.PlayerGearData;
@@ -30,15 +28,11 @@ import micdoodle8.mods.galacticraft.planets.mars.blocks.BlockMachineMars;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.MarsBlocks;
 
 /**
- * This renders the thermal armor (unless RenderPlayerAPI is installed). The thermal armor render is done after the
- * corresponding body part of the player is drawn. This ALSO patches RenderPlayer so that it uses ModelPlayerGC in place
- * of ModelPlayer to draw the player.
- * <p>
- * Finally, this also adds a hook into rotateCorpse so as to fire a RotatePlayerEvent - used by the Cryogenic Chamber
- *
- * @author User
+ * Player rendering hooks called from the RendererLivingEntity and RenderPlayer mixins: the thermal armor render (done
+ * after the player model is drawn) and the player rotation, which fires a RotatePlayerEvent used by the Cryogenic
+ * Chamber.
  */
-public class RenderPlayerGC extends RenderPlayer {
+public class RenderPlayerGC {
 
     public static ModelBiped modelThermalPadding;
     public static ModelBiped modelThermalPaddingHelmet;
@@ -47,8 +41,8 @@ public class RenderPlayerGC extends RenderPlayer {
     public static boolean flagThermalOverride = false;
 
     static {
-        modelThermalPadding = new ModelPlayerGC(0.25F);
-        modelThermalPaddingHelmet = new ModelPlayerGC(0.9F);
+        modelThermalPadding = new ModelBiped(0.25F);
+        modelThermalPaddingHelmet = new ModelBiped(0.9F);
 
         thermalPaddingTexture0 = new ResourceLocation(
                 AsteroidsModule.ASSET_PREFIX,
@@ -58,12 +52,7 @@ public class RenderPlayerGC extends RenderPlayer {
                 "textures/misc/thermalPadding_1.png");
     }
 
-    public RenderPlayerGC() {
-        this.mainModel = new ModelPlayerGC(0.0F);
-        this.modelBipedMain = (ModelPlayerGC) this.mainModel;
-        this.modelArmorChestplate = new ModelPlayerGC(1.0F);
-        this.modelArmor = new ModelPlayerGC(0.5F);
-    }
+    private RenderPlayerGC() {}
 
     public static void renderModelS(RendererLivingEntity inst, EntityLivingBase par1EntityLivingBase, float par2,
             float par3, float par4, float par5, float par6, float par7) {
@@ -151,85 +140,77 @@ public class RenderPlayerGC extends RenderPlayer {
         }
     }
 
-    @Override
-    protected void rotateCorpse(AbstractClientPlayer par1AbstractClientPlayer, float par2, float par3, float par4) {
-        if (par1AbstractClientPlayer.isEntityAlive() && par1AbstractClientPlayer.isPlayerSleeping()) {
-            final RotatePlayerEvent event = new RotatePlayerEvent(par1AbstractClientPlayer);
+    /**
+     * Applies the Galacticraft rotation of the player before the vanilla one.
+     *
+     * @return true if the vanilla rotation must be skipped
+     */
+    public static boolean rotatePlayer(AbstractClientPlayer player) {
+        if (player.isEntityAlive() && player.isPlayerSleeping()) {
+            final RotatePlayerEvent event = new RotatePlayerEvent(player);
             MinecraftForge.EVENT_BUS.post(event);
 
             if (!event.vanillaOverride) {
-                super.rotateCorpse(par1AbstractClientPlayer, par2, par3, par4);
-            } else if (event.shouldRotate == null) {
-                GL11.glRotatef(par1AbstractClientPlayer.getBedOrientationInDegrees(), 0.0F, 1.0F, 0.0F);
+                return false;
+            }
+            if (event.shouldRotate == null) {
+                GL11.glRotatef(player.getBedOrientationInDegrees(), 0.0F, 1.0F, 0.0F);
             } else if (event.shouldRotate) {
-                float rotation = 0.0F;
-
-                final ChunkCoordinates pos = par1AbstractClientPlayer.playerLocation;
-                if (pos != null) {
-                    Block bed = par1AbstractClientPlayer.worldObj.getBlock(pos.posX, pos.posY, pos.posZ);
-                    int meta = par1AbstractClientPlayer.worldObj.getBlockMetadata(pos.posX, pos.posY, pos.posZ);
-
-                    if (bed.isBed(
-                            par1AbstractClientPlayer.worldObj,
-                            pos.posX,
-                            pos.posY,
-                            pos.posZ,
-                            par1AbstractClientPlayer)) {
-                        if (bed == GCBlocks.fakeBlock && meta == 5) {
-                            final TileEntity tile = event.entityPlayer.worldObj
-                                    .getTileEntity(pos.posX, pos.posY, pos.posZ);
-                            if (tile instanceof TileEntityMulti) {
-                                bed = ((TileEntityMulti) tile).mainBlockPosition.getBlock(event.entityPlayer.worldObj);
-                                meta = ((TileEntityMulti) tile).mainBlockPosition
-                                        .getBlockMetadata(event.entityPlayer.worldObj);
-                            }
-                        }
-
-                        if (bed == MarsBlocks.machine && (meta & 12) == BlockMachineMars.CRYOGENIC_CHAMBER_METADATA) {
-                            switch (meta & 3) {
-                                case 3:
-                                    rotation = 0.0F;
-                                    break;
-                                case 1:
-                                    rotation = 270.0F;
-                                    break;
-                                case 2:
-                                    rotation = 180.0F;
-                                    break;
-                                case 0:
-                                    rotation = 90.0F;
-                                    break;
-                            }
-                        }
-                    }
-                }
-
-                GL11.glRotatef(rotation, 0.0F, 1.0F, 0.0F);
+                GL11.glRotatef(getCryogenicChamberRotation(player), 0.0F, 1.0F, 0.0F);
             }
-        } else {
-            if (Minecraft.getMinecraft().gameSettings.thirdPersonView != 0) {
-                final EntityPlayer player = par1AbstractClientPlayer;
-
-                if (player.ridingEntity instanceof ICameraZoomEntity) {
-                    final Entity rocket = player.ridingEntity;
-                    final float rotateOffset = ((ICameraZoomEntity) rocket).getRotateOffset();
-                    if (rotateOffset > -10F) {
-                        GL11.glTranslatef(0, -rotateOffset, 0);
-                        final float anglePitch = rocket.prevRotationPitch;
-                        final float angleYaw = rocket.prevRotationYaw;
-                        GL11.glRotatef(-angleYaw, 0.0F, 1.0F, 0.0F);
-                        GL11.glRotatef(anglePitch, 0.0F, 0.0F, 1.0F);
-                        GL11.glTranslatef(0, rotateOffset, 0);
-                    }
-                }
-            }
-            super.rotateCorpse(par1AbstractClientPlayer, par2, par3, par4);
+            return true;
         }
 
-        if (par1AbstractClientPlayer.isSneaking()
-                && par1AbstractClientPlayer.worldObj.provider instanceof IZeroGDimension) {
+        if (Minecraft.getMinecraft().gameSettings.thirdPersonView != 0
+                && player.ridingEntity instanceof ICameraZoomEntity zoomEntity) {
+            final Entity rocket = player.ridingEntity;
+            final float rotateOffset = zoomEntity.getRotateOffset();
+            if (rotateOffset > -10F) {
+                GL11.glTranslatef(0, -rotateOffset, 0);
+                GL11.glRotatef(-rocket.prevRotationYaw, 0.0F, 1.0F, 0.0F);
+                GL11.glRotatef(rocket.prevRotationPitch, 0.0F, 0.0F, 1.0F);
+                GL11.glTranslatef(0, rotateOffset, 0);
+            }
+        }
+        return false;
+    }
+
+    public static void applyZeroGSneakOffset(AbstractClientPlayer player) {
+        if (player.isSneaking() && player.worldObj.provider instanceof IZeroGDimension) {
             GL11.glTranslatef(0F, -0.1F, 0F);
         }
+    }
+
+    private static float getCryogenicChamberRotation(AbstractClientPlayer player) {
+        final ChunkCoordinates pos = player.playerLocation;
+        if (pos == null) {
+            return 0.0F;
+        }
+
+        Block bed = player.worldObj.getBlock(pos.posX, pos.posY, pos.posZ);
+        int meta = player.worldObj.getBlockMetadata(pos.posX, pos.posY, pos.posZ);
+
+        if (!bed.isBed(player.worldObj, pos.posX, pos.posY, pos.posZ, player)) {
+            return 0.0F;
+        }
+
+        if (bed == GCBlocks.fakeBlock && meta == 5) {
+            final TileEntity tile = player.worldObj.getTileEntity(pos.posX, pos.posY, pos.posZ);
+            if (tile instanceof TileEntityMulti multi) {
+                bed = multi.mainBlockPosition.getBlock(player.worldObj);
+                meta = multi.mainBlockPosition.getBlockMetadata(player.worldObj);
+            }
+        }
+
+        if (bed == MarsBlocks.machine && (meta & 12) == BlockMachineMars.CRYOGENIC_CHAMBER_METADATA) {
+            return switch (meta & 3) {
+                case 1 -> 270.0F;
+                case 2 -> 180.0F;
+                case 0 -> 90.0F;
+                default -> 0.0F;
+            };
+        }
+        return 0.0F;
     }
 
     public static class RotatePlayerEvent extends PlayerEvent {

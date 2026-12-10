@@ -1240,7 +1240,6 @@ public class GCPlayerHandler {
             if (GCPlayer.startDimension.length() > 0) {
                 GCPlayer.startDimension = "";
             } else {
-                // PlayerAPI is installed
                 final WorldServer worldOld = (WorldServer) player.worldObj;
                 try {
                     worldOld.getPlayerManager().removePlayer(player);
