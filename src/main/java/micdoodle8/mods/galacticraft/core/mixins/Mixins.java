@@ -39,9 +39,14 @@ public enum Mixins implements IMixins {
             .addClientMixins("minecraft.GuiSleepMPMxin")),
     RENDER_LIQUID_OVERLAYS(new MixinBuilder()
             .addClientMixins("minecraft.ItemRendererMixin")),
-    REPLACE_ENTITY_CLIENT_PLAYER_MP(new MixinBuilder("Replace EntityClientPlayerMP with GCEntityClientPlayerMP")
-            .addClientMixins("minecraft.PlayerControllerMPMixin")
-            .addExcludedMod(TargetedMod.PLAYERAPI)),
+    SERVER_PLAYER_HOOKS(new MixinBuilder()
+            .addCommonMixins("minecraft.EntityPlayerMPMixin")),
+    CLIENT_PLAYER_HOOKS(new MixinBuilder()
+            .addClientMixins("minecraft.EntityPlayerSPMixin")),
+    RENDER_PLAYER_GEAR(new MixinBuilder()
+            .addClientMixins(
+                    "minecraft.ModelBipedMixin",
+                    "minecraft.RenderPlayerMixin")),
     RENDER_THERMAL_PADDING(new MixinBuilder()
             .addClientMixins("minecraft.RendererLivingEntityMixin")),
     MODIFY_RAIN_STRENGTH(new MixinBuilder()

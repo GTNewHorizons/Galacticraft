@@ -26,7 +26,6 @@ import net.minecraftforge.fluids.FluidContainerRegistry.FluidContainerData;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
-import api.player.server.ServerPlayerAPI;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.Mod;
@@ -90,7 +89,6 @@ import micdoodle8.mods.galacticraft.core.entities.EntityMeteorChunk;
 import micdoodle8.mods.galacticraft.core.entities.EntityParachest;
 import micdoodle8.mods.galacticraft.core.entities.EntitySkeletonBoss;
 import micdoodle8.mods.galacticraft.core.entities.EntityTier1Rocket;
-import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerBaseMP;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerHandler;
 import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
 import micdoodle8.mods.galacticraft.core.items.GCItems;
@@ -162,7 +160,7 @@ import micdoodle8.mods.galacticraft.core.world.gen.OverworldGenerator;
         version = Constants.VERSION,
         acceptedMinecraftVersions = "[1.7.10]",
         useMetadata = true,
-        dependencies = "required-after:NotEnoughItems;before:GalaxySpace;after:IC2;after:TConstruct;after:Mantle;after:BuildCraft|Core;after:BuildCraft|Energy;after:PlayerAPI@[1.3,);after:gtnhlib@[0.3.1,);after:dashboard@[1.0.2,);",
+        dependencies = "required-after:NotEnoughItems;before:GalaxySpace;after:IC2;after:TConstruct;after:Mantle;after:BuildCraft|Core;after:BuildCraft|Energy;after:gtnhlib@[0.3.1,);after:dashboard@[1.0.2,);",
         guiFactory = "micdoodle8.mods.galacticraft.core.client.gui.screen.ConfigGuiFactoryCore")
 public class GalacticraftCore {
 
@@ -224,10 +222,6 @@ public class GalacticraftCore {
         isGalaxySpaceLoaded = Loader.isModLoaded(Constants.MOD_ID_GALAXYSPACE);
         GCCoreUtil.nextID = 0;
 
-        if (Loader.isModLoaded("SmartMoving")) {
-            isHeightConflictingModInstalled = true;
-        }
-
         if (Loader.isModLoaded("witchery")) {
             isHeightConflictingModInstalled = true;
         }
@@ -235,7 +229,7 @@ public class GalacticraftCore {
         CompatibilityManager.detectMods();
 
         MinecraftForge.EVENT_BUS.register(new EventHandlerGC());
-        handler = new GCPlayerHandler();
+        handler = new GCPlayerHandler(event.getSide());
         MinecraftForge.EVENT_BUS.register(handler);
         FMLCommonHandler.instance().bus().register(handler);
         proxy.preInit(event);
@@ -246,10 +240,6 @@ public class GalacticraftCore {
         ConfigManagerCore.initialize(new File(event.getModConfigurationDirectory(), CONFIG_FILE));
         EnergyConfigHandler.setDefaultValues(new File(event.getModConfigurationDirectory(), POWER_CONFIG_FILE));
         ChunkLoadingCallback.loadConfig(new File(event.getModConfigurationDirectory(), CHUNKLOADER_CONFIG_FILE));
-
-        if (Loader.isModLoaded("PlayerAPI")) {
-            ServerPlayerAPI.register(Constants.MOD_ID_CORE, GCPlayerBaseMP.class);
-        }
 
         GCBlocks.initBlocks();
         GCItems.initItems();

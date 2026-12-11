@@ -10,48 +10,19 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraftforge.common.MinecraftForge;
 
-import micdoodle8.mods.galacticraft.api.entity.IIgnoreShift;
 import micdoodle8.mods.galacticraft.core.dimension.WorldProviderMoon;
 import micdoodle8.mods.galacticraft.core.entities.EntityCelestialFake;
 import micdoodle8.mods.galacticraft.core.event.EventWakePlayer;
-import micdoodle8.mods.galacticraft.core.tile.TileEntityTelemetry;
 import micdoodle8.mods.galacticraft.core.util.DamageSourceGC;
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.WorldProviderAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.items.ItemArmorAsteroids;
 import micdoodle8.mods.galacticraft.planets.mars.items.ItemArmorMars;
 
-public class PlayerServer implements IPlayerServer {
+public final class PlayerServer {
 
-    boolean updatingRidden = false;
+    private PlayerServer() {}
 
-    @Override
-    public void clonePlayer(EntityPlayerMP player, EntityPlayer oldPlayer, boolean keepInv) {
-        if (oldPlayer instanceof EntityPlayerMP) {
-            GCPlayerStats.get(player).copyFrom(
-                    GCPlayerStats.get((EntityPlayerMP) oldPlayer),
-                    keepInv || player.worldObj.getGameRules().getGameRuleBooleanValue("keepInventory"));
-            TileEntityTelemetry.updateLinkedPlayer((EntityPlayerMP) oldPlayer, player);
-        }
-    }
-
-    @Override
-    public void updateRiddenPre(EntityPlayerMP player) {
-        this.updatingRidden = true;
-    }
-
-    @Override
-    public void updateRiddenPost(EntityPlayerMP player) {
-        this.updatingRidden = false;
-    }
-
-    @Override
-    public boolean mountEntity(EntityPlayerMP player, Entity par1Entity) {
-        return this.updatingRidden && player.ridingEntity instanceof IIgnoreShift
-                && ((IIgnoreShift) player.ridingEntity).shouldIgnoreShiftExit();
-    }
-
-    @Override
-    public void moveEntity(EntityPlayerMP player, double par1, double par3, double par5) {
+    public static void moveEntity(EntityPlayerMP player, double par1, double par3, double par5) {
         // If the player is on the moon, not airbourne and not riding anything
         if (player.worldObj.provider instanceof WorldProviderMoon && !player.worldObj.isRemote
                 && player.ridingEntity == null) {
@@ -59,13 +30,17 @@ public class PlayerServer implements IPlayerServer {
         }
     }
 
-    @Override
-    public boolean wakeUpPlayer(EntityPlayerMP player, boolean par1, boolean par2, boolean par3) {
-        return this.wakeUpPlayer(player, par1, par2, par3, false);
+    public static boolean wakeUpPlayer(EntityPlayerMP player, boolean par1, boolean par2, boolean par3) {
+        final ChunkCoordinates c = player.playerLocation;
+        if (c != null) {
+            final EventWakePlayer event = new EventWakePlayer(player, c.posX, c.posY, c.posZ, par1, par2, par3, false);
+            MinecraftForge.EVENT_BUS.post(event);
+            return event.result != null && event.result != EntityPlayer.EnumStatus.OK;
+        }
+        return true;
     }
 
-    @Override
-    public float attackEntityFrom(EntityPlayerMP player, DamageSource par1DamageSource, float par2) {
+    public static float attackEntityFrom(EntityPlayerMP player, DamageSource par1DamageSource, float par2) {
         // No damage while in Celestial Selection screen
         if (player.ridingEntity instanceof EntityCelestialFake) {
             return -1;
@@ -99,8 +74,7 @@ public class PlayerServer implements IPlayerServer {
         return par2;
     }
 
-    @Override
-    public void knockBack(EntityPlayerMP player, Entity p_70653_1_, float p_70653_2_, double impulseX,
+    public static boolean knockBack(EntityPlayerMP player, Entity p_70653_1_, float p_70653_2_, double impulseX,
             double impulseZ) {
         int deshCount = 0;
         if (player.inventory != null) {
@@ -110,6 +84,10 @@ public class PlayerServer implements IPlayerServer {
                     deshCount++;
                 }
             }
+        }
+
+        if (deshCount == 0) {
+            return false;
         }
 
         if (player.getRNG().nextDouble()
@@ -129,18 +107,7 @@ public class PlayerServer implements IPlayerServer {
                 player.motionY = 0.4D;
             }
         }
-    }
-
-    public boolean wakeUpPlayer(EntityPlayerMP player, boolean par1, boolean par2, boolean par3, boolean bypass) {
-        final ChunkCoordinates c = player.playerLocation;
-
-        if (c != null) {
-            final EventWakePlayer event = new EventWakePlayer(player, c.posX, c.posY, c.posZ, par1, par2, par3, bypass);
-            MinecraftForge.EVENT_BUS.post(event);
-
-            return !bypass && event.result != null && event.result != EntityPlayer.EnumStatus.OK;
-        }
-
         return true;
     }
+
 }
