@@ -39,7 +39,6 @@ import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent;
-import cpw.mods.fml.common.gameevent.PlayerEvent.PlayerLoggedOutEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent.PlayerRespawnEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -103,13 +102,6 @@ public class GCPlayerHandler {
         }
     }
 
-    @SubscribeEvent
-    public void onPlayerLogout(PlayerLoggedOutEvent event) {
-        if (event.player instanceof EntityPlayerMP) {
-            this.onPlayerLogout();
-        }
-    }
-
     @SubscribeEvent(priority = EventPriority.LOW)
     public void onPlayerDies(LivingDeathEvent event) {
         if (event.entity instanceof EntityPlayerMP player) {
@@ -125,23 +117,31 @@ public class GCPlayerHandler {
     }
 
     @SubscribeEvent
+    public void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.target instanceof EntityPlayerMP target && event.entityPlayer instanceof EntityPlayerMP viewer) {
+            final GCPlayerStats stats = GCPlayerStats.get(target);
+            if (stats != null) {
+                sendGearData(target, stats, viewer);
+            }
+        }
+    }
+
+    @SubscribeEvent
     public void onEntityConstructing(EntityEvent.EntityConstructing event) {
         if (event.entity instanceof EntityPlayerMP && GCPlayerStats.get((EntityPlayerMP) event.entity) == null) {
             GCPlayerStats.register((EntityPlayerMP) event.entity);
         }
-
         if (this.isClient) {
             this.onEntityConstructingClient(event);
         }
     }
 
     @SideOnly(Side.CLIENT)
-    public void onEntityConstructingClient(EntityEvent.EntityConstructing event) {
+    private void onEntityConstructingClient(EntityEvent.EntityConstructing event) {
         if (event.entity instanceof EntityClientPlayerMP) {
             if (GCPlayerStatsClient.get((EntityClientPlayerMP) event.entity) == null) {
                 GCPlayerStatsClient.register((EntityClientPlayerMP) event.entity);
             }
-
             Minecraft.getMinecraft().gameSettings.sendSettingsToServer();
         }
     }
@@ -163,8 +163,6 @@ public class GCPlayerHandler {
         GalacticraftCore.packetPipeline
                 .sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_STATS, new Object[] { stats.buildFlags }), player);
     }
-
-    private void onPlayerLogout() {}
 
     private void onPlayerDies(EntityPlayerMP player) {
         GCPlayerStats stats = GCPlayerStats.get(player);
@@ -195,7 +193,7 @@ public class GCPlayerHandler {
      */
     private static Integer translucentID = null;
 
-    public static int getTranslucentID() {
+    private static int getTranslucentID() {
         if (translucentID == null) loadTranslucentID();
         return translucentID;
     }
@@ -232,7 +230,7 @@ public class GCPlayerHandler {
      *
      * @return Sticky Items potion ID or -1 if not found
      */
-    public static int getStickyItemsID() {
+    private static int getStickyItemsID() {
         if (stickyItemsID == null) loadStickyItemsID();
         return stickyItemsID;
     }
@@ -252,7 +250,7 @@ public class GCPlayerHandler {
         return (sticky != -1) && player.isPotionActive(sticky);
     }
 
-    public static void checkGear(EntityPlayerMP player, GCPlayerStats GCPlayer, boolean forceSend) {
+    private static void checkGear(EntityPlayerMP player, GCPlayerStats GCPlayer, boolean forceSend) {
         GCPlayer.maskInSlot = GCPlayer.extendedInventory.getStackInSlot(0);
         GCPlayer.gearInSlot = GCPlayer.extendedInventory.getStackInSlot(1);
         GCPlayer.tankInSlot1 = GCPlayer.extendedInventory.getStackInSlot(2);
@@ -452,15 +450,11 @@ public class GCPlayerHandler {
             EnumModelPacket.HIDERIGHTTANK, EnumModelPacket.HIDETHERMALHELMET, EnumModelPacket.HIDETHERMALCHESTPLATE,
             EnumModelPacket.HIDETHERMALLEGGINGS, EnumModelPacket.HIDETHERMALBOOTS };
 
-    public static void checkRenderGear(EntityPlayerMP player) {
-        checkRenderGear(player, false);
-    }
-
     /**
      * Sends the show/hide state of each gear slot to nearby players, but only for slots whose state changed since the
      * last call (or all of them when forceSend is set, e.g. on a client's gear data request).
      */
-    public static void checkRenderGear(EntityPlayerMP player, boolean forceSend) {
+    private static void checkRenderGear(EntityPlayerMP player, boolean forceSend) {
         GCPlayerStats GCPlayer = GCPlayerStats.get(player);
         int hidden = getRenderGearHidden(GCPlayer);
         int changed = forceSend || GCPlayer.lastRenderGearHidden == -1 ? ~0 : hidden ^ GCPlayer.lastRenderGearHidden;
@@ -512,7 +506,7 @@ public class GCPlayerHandler {
         return null;
     }
 
-    protected void checkThermalStatus(EntityPlayerMP player, GCPlayerStats playerStats) {
+    private void checkThermalStatus(EntityPlayerMP player, GCPlayerStats playerStats) {
         if (player.worldObj.provider instanceof IGalacticraftWorldProvider && !player.capabilities.isCreativeMode
                 && !CompatibilityManager.isAndroid(player)) {
             final ItemStack thermalPaddingHelm = playerStats.extendedInventory.getStackInSlot(6);
@@ -642,7 +636,7 @@ public class GCPlayerHandler {
         }
     }
 
-    public void normaliseThermalLevel(EntityPlayerMP player, GCPlayerStats playerStats, int increment) {
+    private void normaliseThermalLevel(EntityPlayerMP player, GCPlayerStats playerStats, int increment) {
         final int last = playerStats.thermalLevel;
 
         if (playerStats.thermalLevel < 0) {
@@ -656,7 +650,7 @@ public class GCPlayerHandler {
         }
     }
 
-    protected void checkOxygen(EntityPlayerMP player, GCPlayerStats playerStats) {
+    private void checkOxygen(EntityPlayerMP player, GCPlayerStats playerStats) {
         if ((player.dimension == 0 || player.worldObj.provider instanceof IGalacticraftWorldProvider)
                 && (player.dimension != 0
                         && !((IGalacticraftWorldProvider) player.worldObj.provider).hasBreathableAtmosphere())
@@ -782,7 +776,7 @@ public class GCPlayerHandler {
             }
     }
 
-    protected void throwMeteors(EntityPlayerMP player) {
+    private void throwMeteors(EntityPlayerMP player) {
         final World world = player.worldObj;
         if (world.provider instanceof IGalacticraftWorldProvider && !world.isRemote
                 && ((IGalacticraftWorldProvider) world.provider).getMeteorFrequency() > 0
@@ -848,7 +842,7 @@ public class GCPlayerHandler {
         }
     }
 
-    protected void checkCurrentItem(EntityPlayerMP player) {
+    private void checkCurrentItem(EntityPlayerMP player) {
         final ItemStack theCurrentItem = player.inventory.getCurrentItem();
         if (theCurrentItem != null) {
             if (OxygenUtil.noAtmosphericCombustion(player.worldObj.provider)) {
@@ -1098,16 +1092,6 @@ public class GCPlayerHandler {
                 if (tracker instanceof EntityPlayerMP trackerMP && trackerMP.playerNetServerHandler != null) {
                     GalacticraftCore.packetPipeline.sendTo(packet, trackerMP);
                 }
-            }
-        }
-    }
-
-    @SubscribeEvent
-    public void onStartTracking(PlayerEvent.StartTracking event) {
-        if (event.target instanceof EntityPlayerMP target && event.entityPlayer instanceof EntityPlayerMP viewer) {
-            final GCPlayerStats stats = GCPlayerStats.get(target);
-            if (stats != null) {
-                sendGearData(target, stats, viewer);
             }
         }
     }
