@@ -10,7 +10,6 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraftforge.common.MinecraftForge;
 
-import micdoodle8.mods.galacticraft.api.entity.IIgnoreShift;
 import micdoodle8.mods.galacticraft.core.dimension.WorldProviderMoon;
 import micdoodle8.mods.galacticraft.core.entities.EntityCelestialFake;
 import micdoodle8.mods.galacticraft.core.event.EventWakePlayer;
@@ -22,8 +21,6 @@ import micdoodle8.mods.galacticraft.planets.mars.items.ItemArmorMars;
 
 public class PlayerServer implements IPlayerServer {
 
-    boolean updatingRidden = false;
-
     @Override
     public void clonePlayer(EntityPlayerMP player, EntityPlayer oldPlayer, boolean keepInv) {
         if (oldPlayer instanceof EntityPlayerMP) {
@@ -32,22 +29,6 @@ public class PlayerServer implements IPlayerServer {
                     keepInv || player.worldObj.getGameRules().getGameRuleBooleanValue("keepInventory"));
             TileEntityTelemetry.updateLinkedPlayer((EntityPlayerMP) oldPlayer, player);
         }
-    }
-
-    @Override
-    public void updateRiddenPre(EntityPlayerMP player) {
-        this.updatingRidden = true;
-    }
-
-    @Override
-    public void updateRiddenPost(EntityPlayerMP player) {
-        this.updatingRidden = false;
-    }
-
-    @Override
-    public boolean mountEntity(EntityPlayerMP player, Entity par1Entity) {
-        return this.updatingRidden && player.ridingEntity instanceof IIgnoreShift
-                && ((IIgnoreShift) player.ridingEntity).shouldIgnoreShiftExit();
     }
 
     @Override
@@ -61,7 +42,13 @@ public class PlayerServer implements IPlayerServer {
 
     @Override
     public boolean wakeUpPlayer(EntityPlayerMP player, boolean par1, boolean par2, boolean par3) {
-        return this.wakeUpPlayer(player, par1, par2, par3, false);
+        final ChunkCoordinates c = player.playerLocation;
+        if (c != null) {
+            final EventWakePlayer event = new EventWakePlayer(player, c.posX, c.posY, c.posZ, par1, par2, par3, false);
+            MinecraftForge.EVENT_BUS.post(event);
+            return event.result != null && event.result != EntityPlayer.EnumStatus.OK;
+        }
+        return true;
     }
 
     @Override
@@ -136,16 +123,4 @@ public class PlayerServer implements IPlayerServer {
         return true;
     }
 
-    public boolean wakeUpPlayer(EntityPlayerMP player, boolean par1, boolean par2, boolean par3, boolean bypass) {
-        final ChunkCoordinates c = player.playerLocation;
-
-        if (c != null) {
-            final EventWakePlayer event = new EventWakePlayer(player, c.posX, c.posY, c.posZ, par1, par2, par3, bypass);
-            MinecraftForge.EVENT_BUS.post(event);
-
-            return !bypass && event.result != null && event.result != EntityPlayer.EnumStatus.OK;
-        }
-
-        return true;
-    }
 }

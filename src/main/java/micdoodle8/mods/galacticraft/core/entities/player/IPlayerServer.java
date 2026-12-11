@@ -9,12 +9,6 @@ public interface IPlayerServer {
 
     void clonePlayer(EntityPlayerMP player, EntityPlayer oldPlayer, boolean keepInv);
 
-    void updateRiddenPre(EntityPlayerMP player);
-
-    void updateRiddenPost(EntityPlayerMP player);
-
-    boolean mountEntity(EntityPlayerMP player, Entity par1Entity);
-
     void moveEntity(EntityPlayerMP player, double par1, double par3, double par5);
 
     boolean wakeUpPlayer(EntityPlayerMP player, boolean par1, boolean par2, boolean par3);
