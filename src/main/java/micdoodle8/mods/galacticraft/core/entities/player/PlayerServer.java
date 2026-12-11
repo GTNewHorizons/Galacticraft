@@ -13,26 +13,16 @@ import net.minecraftforge.common.MinecraftForge;
 import micdoodle8.mods.galacticraft.core.dimension.WorldProviderMoon;
 import micdoodle8.mods.galacticraft.core.entities.EntityCelestialFake;
 import micdoodle8.mods.galacticraft.core.event.EventWakePlayer;
-import micdoodle8.mods.galacticraft.core.tile.TileEntityTelemetry;
 import micdoodle8.mods.galacticraft.core.util.DamageSourceGC;
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.WorldProviderAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.items.ItemArmorAsteroids;
 import micdoodle8.mods.galacticraft.planets.mars.items.ItemArmorMars;
 
-public class PlayerServer implements IPlayerServer {
+public final class PlayerServer {
 
-    @Override
-    public void clonePlayer(EntityPlayerMP player, EntityPlayer oldPlayer, boolean keepInv) {
-        if (oldPlayer instanceof EntityPlayerMP) {
-            GCPlayerStats.get(player).copyFrom(
-                    GCPlayerStats.get((EntityPlayerMP) oldPlayer),
-                    keepInv || player.worldObj.getGameRules().getGameRuleBooleanValue("keepInventory"));
-            TileEntityTelemetry.updateLinkedPlayer((EntityPlayerMP) oldPlayer, player);
-        }
-    }
+    private PlayerServer() {}
 
-    @Override
-    public void moveEntity(EntityPlayerMP player, double par1, double par3, double par5) {
+    public static void moveEntity(EntityPlayerMP player, double par1, double par3, double par5) {
         // If the player is on the moon, not airbourne and not riding anything
         if (player.worldObj.provider instanceof WorldProviderMoon && !player.worldObj.isRemote
                 && player.ridingEntity == null) {
@@ -40,8 +30,7 @@ public class PlayerServer implements IPlayerServer {
         }
     }
 
-    @Override
-    public boolean wakeUpPlayer(EntityPlayerMP player, boolean par1, boolean par2, boolean par3) {
+    public static boolean wakeUpPlayer(EntityPlayerMP player, boolean par1, boolean par2, boolean par3) {
         final ChunkCoordinates c = player.playerLocation;
         if (c != null) {
             final EventWakePlayer event = new EventWakePlayer(player, c.posX, c.posY, c.posZ, par1, par2, par3, false);
@@ -51,8 +40,7 @@ public class PlayerServer implements IPlayerServer {
         return true;
     }
 
-    @Override
-    public float attackEntityFrom(EntityPlayerMP player, DamageSource par1DamageSource, float par2) {
+    public static float attackEntityFrom(EntityPlayerMP player, DamageSource par1DamageSource, float par2) {
         // No damage while in Celestial Selection screen
         if (player.ridingEntity instanceof EntityCelestialFake) {
             return -1;
@@ -86,8 +74,7 @@ public class PlayerServer implements IPlayerServer {
         return par2;
     }
 
-    @Override
-    public boolean knockBack(EntityPlayerMP player, Entity p_70653_1_, float p_70653_2_, double impulseX,
+    public static boolean knockBack(EntityPlayerMP player, Entity p_70653_1_, float p_70653_2_, double impulseX,
             double impulseZ) {
         int deshCount = 0;
         if (player.inventory != null) {

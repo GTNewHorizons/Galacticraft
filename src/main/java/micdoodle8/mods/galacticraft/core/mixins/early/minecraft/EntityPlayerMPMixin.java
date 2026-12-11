@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.entities.player.PlayerServer;
 
 @Mixin(EntityPlayerMP.class)
 public abstract class EntityPlayerMPMixin extends EntityPlayer {
@@ -26,12 +26,12 @@ public abstract class EntityPlayerMPMixin extends EntityPlayer {
     @Override
     public void moveEntity(double x, double y, double z) {
         super.moveEntity(x, y, z);
-        GalacticraftCore.proxy.player.moveEntity(galacticraft$self(), x, y, z);
+        PlayerServer.moveEntity(galacticraft$self(), x, y, z);
     }
 
     @Override
     public void knockBack(Entity attacker, float strength, double impulseX, double impulseZ) {
-        if (!GalacticraftCore.proxy.player.knockBack(galacticraft$self(), attacker, strength, impulseX, impulseZ)) {
+        if (!PlayerServer.knockBack(galacticraft$self(), attacker, strength, impulseX, impulseZ)) {
             super.knockBack(attacker, strength, impulseX, impulseZ);
         }
     }
@@ -39,15 +39,14 @@ public abstract class EntityPlayerMPMixin extends EntityPlayer {
     @Inject(method = "wakeUpPlayer", at = @At("HEAD"), cancellable = true)
     private void galacticraft$wakeUpPlayer(boolean immediately, boolean updateWorldFlag, boolean setSpawn,
             CallbackInfo ci) {
-        if (GalacticraftCore.proxy.player.wakeUpPlayer(galacticraft$self(), immediately, updateWorldFlag, setSpawn)) {
+        if (PlayerServer.wakeUpPlayer(galacticraft$self(), immediately, updateWorldFlag, setSpawn)) {
             ci.cancel();
         }
     }
 
     @WrapMethod(method = "attackEntityFrom")
     private boolean galacticraft$attackEntityFrom(DamageSource source, float amount, Operation<Boolean> original) {
-        final float modifiedAmount = GalacticraftCore.proxy.player
-                .attackEntityFrom(galacticraft$self(), source, amount);
+        final float modifiedAmount = PlayerServer.attackEntityFrom(galacticraft$self(), source, amount);
         if (modifiedAmount == -1) {
             return false;
         }

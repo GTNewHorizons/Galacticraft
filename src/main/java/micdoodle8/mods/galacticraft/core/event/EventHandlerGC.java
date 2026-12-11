@@ -96,6 +96,7 @@ import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
+import micdoodle8.mods.galacticraft.core.tile.TileEntityTelemetry;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.DamageSourceGC;
 import micdoodle8.mods.galacticraft.core.util.OxygenUtil;
@@ -206,8 +207,11 @@ public class EventHandlerGC {
 
     @SubscribeEvent
     public void onPlayerClone(PlayerEvent.Clone event) {
-        if (event.entityPlayer instanceof EntityPlayerMP player) {
-            GalacticraftCore.proxy.player.clonePlayer(player, event.original, !event.wasDeath);
+        if (event.entityPlayer instanceof EntityPlayerMP player && event.original instanceof EntityPlayerMP oldPlayer) {
+            GCPlayerStats.get(player).copyFrom(
+                    GCPlayerStats.get(oldPlayer),
+                    !event.wasDeath || player.worldObj.getGameRules().getGameRuleBooleanValue("keepInventory"));
+            TileEntityTelemetry.updateLinkedPlayer(oldPlayer, player);
         }
     }
 
