@@ -229,7 +229,7 @@ public class GalacticraftCore {
         CompatibilityManager.detectMods();
 
         MinecraftForge.EVENT_BUS.register(new EventHandlerGC());
-        handler = new GCPlayerHandler();
+        handler = new GCPlayerHandler(event.getSide());
         MinecraftForge.EVENT_BUS.register(handler);
         FMLCommonHandler.instance().bus().register(handler);
         proxy.preInit(event);

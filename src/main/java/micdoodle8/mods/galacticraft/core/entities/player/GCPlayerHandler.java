@@ -84,9 +84,13 @@ import micdoodle8.mods.galacticraft.planets.asteroids.dimension.WorldProviderAst
 
 public class GCPlayerHandler {
 
-    private final boolean isClient = FMLCommonHandler.instance().getEffectiveSide().isClient();
+    private final boolean isClient;
     private final ConcurrentHashMap<UUID, GCPlayerStats> playerStatsMap = new ConcurrentHashMap<>();
     private final HashMap<Item, Item> torchItems = new HashMap<>();
+
+    public GCPlayerHandler(Side side) {
+        this.isClient = side == Side.CLIENT;
+    }
 
     public ConcurrentHashMap<UUID, GCPlayerStats> getServerStatList() {
         return this.playerStatsMap;
