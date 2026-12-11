@@ -1348,10 +1348,10 @@ public class GCPlayerHandler {
             this.sendPlanetList(player, GCPlayer);
         }
 
-        /*
-         * if (isInGCDimension || player.usingPlanetSelectionGui) { player.playerNetServerHandler.ticksForFloatKick = 0;
-         * }
-         */
+        if (GCPlayer.usingPlanetSelectionGui) {
+            this.preventFlyingKicks(player);
+        }
+
         if (GCPlayer.damageCounter > 0) {
             GCPlayer.damageCounter--;
         }
