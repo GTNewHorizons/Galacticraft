@@ -41,7 +41,13 @@ public class PlayerClient implements IPlayerClient {
 
     @Override
     public boolean wakeUpPlayer(EntityPlayerSP player, boolean par1, boolean par2, boolean par3) {
-        return this.wakeUpPlayer(player, par1, par2, par3, false);
+        final ChunkCoordinates c = player.playerLocation;
+        if (c != null) {
+            final EventWakePlayer event = new EventWakePlayer(player, c.posX, c.posY, c.posZ, par1, par2, par3, false);
+            MinecraftForge.EVENT_BUS.post(event);
+            return event.result != null && event.result != EntityPlayer.EnumStatus.OK;
+        }
+        return true;
     }
 
     @Override
@@ -326,19 +332,6 @@ public class PlayerClient implements IPlayerClient {
                 }
             }
         }
-    }
-
-    public boolean wakeUpPlayer(EntityPlayerSP player, boolean par1, boolean par2, boolean par3, boolean bypass) {
-        final ChunkCoordinates c = player.playerLocation;
-
-        if (c != null) {
-            final EventWakePlayer event = new EventWakePlayer(player, c.posX, c.posY, c.posZ, par1, par2, par3, bypass);
-            MinecraftForge.EVENT_BUS.post(event);
-
-            return !bypass && event.result != null && event.result != EntityPlayer.EnumStatus.OK;
-        }
-
-        return true;
     }
 
     @Override
