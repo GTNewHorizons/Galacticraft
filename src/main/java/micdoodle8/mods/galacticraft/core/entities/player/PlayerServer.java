@@ -100,7 +100,7 @@ public class PlayerServer implements IPlayerServer {
     }
 
     @Override
-    public void knockBack(EntityPlayerMP player, Entity p_70653_1_, float p_70653_2_, double impulseX,
+    public boolean knockBack(EntityPlayerMP player, Entity p_70653_1_, float p_70653_2_, double impulseX,
             double impulseZ) {
         int deshCount = 0;
         if (player.inventory != null) {
@@ -110,6 +110,10 @@ public class PlayerServer implements IPlayerServer {
                     deshCount++;
                 }
             }
+        }
+
+        if (deshCount == 0) {
+            return false;
         }
 
         if (player.getRNG().nextDouble()
@@ -129,6 +133,7 @@ public class PlayerServer implements IPlayerServer {
                 player.motionY = 0.4D;
             }
         }
+        return true;
     }
 
     public boolean wakeUpPlayer(EntityPlayerMP player, boolean par1, boolean par2, boolean par3, boolean bypass) {
