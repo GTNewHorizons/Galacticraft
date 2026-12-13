@@ -233,6 +233,8 @@ public class GalacticraftCore {
             isHeightConflictingModInstalled = true;
         }
 
+        CompatibilityManager.detectMods();
+
         MinecraftForge.EVENT_BUS.register(new EventHandlerGC());
         handler = new GCPlayerHandler();
         MinecraftForge.EVENT_BUS.register(handler);
@@ -386,11 +388,14 @@ public class GalacticraftCore {
                             new ItemStack(GCItems.oilCanister, 1, ItemCanisterGeneric.EMPTY)));
             // And allow Buildcraft oil buckets to be filled with oilgc
             if (CompatibilityManager.isBCraftEnergyLoaded()) {
-                FluidContainerRegistry.registerFluidContainer(
-                        new FluidContainerData(
-                                new FluidStack(fluidOil, 1000),
-                                GameRegistry.findItemStack("BuildCraft|Core", "bucketOil", 1),
-                                new ItemStack(Items.bucket)));
+                final ItemStack bcOilBucket = GameRegistry.findItemStack("BuildCraft|Core", "bucketOil", 1);
+                if (bcOilBucket != null) {
+                    FluidContainerRegistry.registerFluidContainer(
+                            new FluidContainerData(
+                                    new FluidStack(fluidOil, 1000),
+                                    bcOilBucket,
+                                    new ItemStack(Items.bucket)));
+                }
             }
         }
 
@@ -576,7 +581,7 @@ public class GalacticraftCore {
             }
         }
 
-        CompatibilityManager.checkForCompatibleMods();
+        CompatibilityManager.integrateWithMods();
         RecipeManagerGC.loadRecipes();
         NetworkRegistry.INSTANCE.registerGuiHandler(instance, new GuiHandler());
         FMLCommonHandler.instance().bus().register(new TickHandlerServer());
