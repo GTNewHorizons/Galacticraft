@@ -120,7 +120,7 @@ public class PlayerClient implements IPlayerClient {
                     player.limbSwing -= adjust;
                 }
                 player.limbSwingAmount *= 0.9F;
-            } else if (stats.inFreefallLast && this.downMot2 < -0.008D) {
+            } else if (stats.inFreefallLast && this.downMot2 < -0.008D && !FreefallHandler.isCreativeFlying(player)) {
                 stats.landingTicks = 5 - (int) (Math.min(this.downMot2, stats.downMotionLast) * 40);
                 if (stats.landingTicks > GCPlayerStatsClient.MAX_LANDINGTICKS) {
                     if (stats.landingTicks > GCPlayerStatsClient.MAX_LANDINGTICKS + 4) {
