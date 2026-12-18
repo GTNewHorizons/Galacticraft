@@ -41,7 +41,13 @@ public class PlayerClient implements IPlayerClient {
 
     @Override
     public boolean wakeUpPlayer(EntityPlayerSP player, boolean par1, boolean par2, boolean par3) {
-        return this.wakeUpPlayer(player, par1, par2, par3, false);
+        final ChunkCoordinates c = player.playerLocation;
+        if (c != null) {
+            final EventWakePlayer event = new EventWakePlayer(player, c.posX, c.posY, c.posZ, par1, par2, par3, false);
+            MinecraftForge.EVENT_BUS.post(event);
+            return event.result != null && event.result != EntityPlayer.EnumStatus.OK;
+        }
+        return true;
     }
 
     @Override
@@ -206,6 +212,35 @@ public class PlayerClient implements IPlayerClient {
     }
 
     @Override
+    public void beforeUpdateEntityActionState(EntityPlayerSP player) {
+        if (player.worldObj.provider instanceof IZeroGDimension) {
+            final GCPlayerStatsClient stats = GCPlayerStatsClient.get(player);
+            if (stats.landingTicks > 0) {
+                player.ySize = stats.landingYOffset[stats.landingTicks];
+                player.movementInput.moveStrafe *= 0.5F;
+                player.movementInput.moveForward *= 0.5F;
+                if (player.movementInput.sneak && player.ySize < 0.2F) {
+                    player.ySize = 0.2F;
+                }
+            } else if (stats.pjumpticks > 0) {
+                player.ySize = 0.01F * stats.pjumpticks;
+            } else if (!player.onGround || stats.inFreefall) {
+                player.ySize = 0F;
+            }
+        }
+    }
+
+    @Override
+    public void afterUpdateEntityActionState(EntityPlayerSP player) {
+        if (player.worldObj.provider instanceof IZeroGDimension) {
+            player.setJumping(false);
+            if (player.boundingBox.minY % 1F == 0.5F) {
+                player.boundingBox.minY += 0.00001F;
+            }
+        }
+    }
+
+    @Override
     public float getBedOrientationInDegrees(EntityPlayerSP player, float vanillaDegrees) {
         if (player.playerLocation != null) {
             final int x = player.playerLocation.posX;
@@ -297,19 +332,6 @@ public class PlayerClient implements IPlayerClient {
                 }
             }
         }
-    }
-
-    public boolean wakeUpPlayer(EntityPlayerSP player, boolean par1, boolean par2, boolean par3, boolean bypass) {
-        final ChunkCoordinates c = player.playerLocation;
-
-        if (c != null) {
-            final EventWakePlayer event = new EventWakePlayer(player, c.posX, c.posY, c.posZ, par1, par2, par3, bypass);
-            MinecraftForge.EVENT_BUS.post(event);
-
-            return !bypass && event.result != null && event.result != EntityPlayer.EnumStatus.OK;
-        }
-
-        return true;
     }
 
     @Override
