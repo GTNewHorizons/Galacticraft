@@ -96,6 +96,8 @@ public class CompatibilityManager {
         if (CompatibilityManager.isGT5uNHLoaded()) {
             try {
                 classGTOre = Class.forName("gregtech.common.blocks.BlockOresLegacy");
+            } catch (final ClassNotFoundException ignored) {
+                // GregTech builds without tile entity ores have no legacy ore block
             } catch (final Throwable t) {
                 t.printStackTrace();
             }
