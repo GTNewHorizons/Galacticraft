@@ -112,7 +112,7 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory
             if (currentgas == null || currentgas.amount <= 0) {
                 this.gasTankType = -1;
             } else {
-                this.gasTankType = this.getIdFromName(currentgas.getFluid().getName());
+                this.gasTankType = this.getIdFromFluid(currentgas.getFluid());
             }
 
             // If somehow it has air in an airless dimension, flush it out
@@ -124,14 +124,14 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory
             if (currentLiquid == null || currentLiquid.amount == 0) {
                 this.fluidTankType = -1;
             } else {
-                this.fluidTankType = this.getProductIdFromName(currentLiquid.getFluid().getName());
+                this.fluidTankType = this.getProductIdFromFluid(currentLiquid.getFluid());
             }
 
             currentLiquid = this.liquidTank2.getFluid();
             if (currentLiquid == null || currentLiquid.amount == 0) {
                 this.fluidTank2Type = -1;
             } else {
-                this.fluidTank2Type = this.getProductIdFromName(currentLiquid.getFluid().getName());
+                this.fluidTank2Type = this.getProductIdFromFluid(currentLiquid.getFluid());
             }
 
             // First, see if any gas needs to be put into the gas storage
@@ -263,12 +263,12 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory
             final FluidStack liquid = tank.getFluid();
 
             if (liquid != null && liquid.amount > 0) {
-                final String liquidname = liquid.getFluid().getName();
-                if (liquidname.startsWith("fuel")) {
+                final int product = this.getProductIdFromFluid(liquid.getFluid());
+                if (liquid.getFluid().getName().startsWith("fuel")) {
                     FluidUtil.tryFillContainerFuel(tank, this.containingItems, slot);
-                } else if (liquidname.equals(TankGases.OXYGEN.liquid)) {
+                } else if (product == TankGases.OXYGEN.index) {
                     FluidUtil.tryFillContainer(tank, liquid, this.containingItems, slot, AsteroidsItems.canisterLOX);
-                } else if (liquidname.equals(TankGases.NITROGEN.liquid)) {
+                } else if (product == TankGases.NITROGEN.index) {
                     FluidUtil.tryFillContainer(tank, liquid, this.containingItems, slot, AsteroidsItems.canisterLN2);
                 }
             }
@@ -281,6 +281,26 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory
     public int getIdFromName(String gasname) {
         for (final TankGases type : TankGases.values()) {
             if (type.gas.equals(gasname)) {
+                return type.index;
+            }
+        }
+
+        return -1;
+    }
+
+    public int getIdFromFluid(Fluid fluid) {
+        for (final TankGases type : TankGases.values()) {
+            if (FluidUtil.isRegisteredAs(fluid, type.gas)) {
+                return type.index;
+            }
+        }
+
+        return -1;
+    }
+
+    public int getProductIdFromFluid(Fluid fluid) {
+        for (final TankGases type : TankGases.values()) {
+            if (FluidUtil.isRegisteredAs(fluid, type.liquid)) {
                 return type.index;
             }
         }
@@ -595,7 +615,7 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory
     public boolean canFill(ForgeDirection from, Fluid fluid) {
         if (from.equals(ForgeDirection.getOrientation(this.getBlockMetadata() + 2))) {
             // Can fill with gases
-            return fluid != null && this.getIdFromName(fluid.getName()) > -1;
+            return fluid != null && this.getIdFromFluid(fluid) > -1;
         }
 
         return false;
@@ -606,7 +626,7 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory
         int used = 0;
 
         if (resource != null && this.canFill(from, resource.getFluid())) {
-            final int type = this.getIdFromName(FluidRegistry.getFluidName(resource));
+            final int type = this.getIdFromFluid(resource.getFluid());
 
             if (this.gasTankType == -1
                     || this.gasTankType == type && this.gasTank.getFluidAmount() < this.gasTank.getCapacity()) {

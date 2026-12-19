@@ -366,7 +366,7 @@ public class TileEntityMethaneSynthesizer extends TileBaseElectricBlockWithInven
     @Override
     public boolean canFill(ForgeDirection from, Fluid fluid) {
         if (from.ordinal() == this.getBlockMetadata() + 2) {
-            return fluid != null && "hydrogen".equals(fluid.getName());
+            return FluidUtil.isRegisteredAs(fluid, "hydrogen");
         }
 
         return false;

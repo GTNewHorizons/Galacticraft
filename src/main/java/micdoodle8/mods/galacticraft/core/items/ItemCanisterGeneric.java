@@ -20,6 +20,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
+import micdoodle8.mods.galacticraft.core.util.FluidUtil;
 
 public abstract class ItemCanisterGeneric extends ItemFluidContainer {
 
@@ -94,6 +95,10 @@ public abstract class ItemCanisterGeneric extends ItemFluidContainer {
         return this.allowedFluid;
     }
 
+    public boolean isAllowedFluid(Fluid fluid) {
+        return this.allowedFluid != null && FluidUtil.isRegisteredAs(fluid, this.allowedFluid);
+    }
+
     @Override
     public int fill(ItemStack container, FluidStack resource, boolean doFill) {
         if (resource == null || resource.getFluid() == null
@@ -104,14 +109,13 @@ public abstract class ItemCanisterGeneric extends ItemFluidContainer {
             return 0;
         }
 
-        final String fluidName = resource.getFluid().getName();
+        final Fluid fluid = resource.getFluid();
         if (container.getItemDamage() == ItemCanisterGeneric.EMPTY) {
             // Empty canister - find a new canister to match the fluid
             for (final String key : GalacticraftCore.itemList.keySet()) {
                 if (key.contains("CanisterFull")) {
                     final Item i = GalacticraftCore.itemList.get(key).getItem();
-                    if (i instanceof ItemCanisterGeneric
-                            && fluidName.equalsIgnoreCase(((ItemCanisterGeneric) i).allowedFluid)) {
+                    if (i instanceof ItemCanisterGeneric && ((ItemCanisterGeneric) i).isAllowedFluid(fluid)) {
                         if (!doFill) {
                             return Math.min(resource.amount, this.capacity);
                         }
@@ -129,7 +133,7 @@ public abstract class ItemCanisterGeneric extends ItemFluidContainer {
             super.fill(container, this.getFluid(container), true);
         }
 
-        if (fluidName.equalsIgnoreCase(((ItemCanisterGeneric) container.getItem()).allowedFluid)) {
+        if (((ItemCanisterGeneric) container.getItem()).isAllowedFluid(fluid)) {
             final int added = super.fill(container, resource, doFill);
             if (doFill && added > 0) {
                 container.setItemDamage(Math.max(1, container.getItemDamage() - added));

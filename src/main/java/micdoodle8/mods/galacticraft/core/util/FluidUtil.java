@@ -257,6 +257,19 @@ public class FluidUtil {
      * @param fs2 Second FluidStack to compare
      * @return True if the FluidStacks are both not null and the same fluid type False otherwise
      */
+    /// Whether `fluid` is the fluid that [FluidRegistry#getFluid(String)] resolves one of `names` to.
+    public static boolean isRegisteredAs(Fluid fluid, String... names) {
+        if (fluid == null) {
+            return false;
+        }
+        for (final String name : names) {
+            if (fluid == FluidRegistry.getFluid(name)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static boolean fluidsSame(FluidStack fs1, FluidStack fs2) {
         if (fs1 == null || fs2 == null) {
             return false;

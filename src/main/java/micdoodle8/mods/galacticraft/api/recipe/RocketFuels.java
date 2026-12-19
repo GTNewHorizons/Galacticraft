@@ -5,6 +5,7 @@ import java.util.Set;
 import javax.annotation.Nonnull;
 
 import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.google.common.collect.HashMultimap;
@@ -84,7 +85,8 @@ public class RocketFuels {
 
     private static String getFluidName(Object fluid) {
         if (fluid instanceof String fluidName) {
-            return fluidName;
+            final Fluid registered = FluidRegistry.getFluid(fluidName);
+            return registered != null ? registered.getName() : fluidName;
         }
         if (fluid instanceof Fluid fluidObj) {
             return fluidObj.getName();

@@ -60,6 +60,7 @@ import net.minecraftforge.event.terraingen.TerrainGen;
 import net.minecraftforge.event.world.ChunkDataEvent;
 import net.minecraftforge.event.world.ChunkEvent.Load;
 import net.minecraftforge.event.world.WorldEvent.Save;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
 import codechicken.nei.recipe.StackInfo;
@@ -97,6 +98,7 @@ import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.DamageSourceGC;
+import micdoodle8.mods.galacticraft.core.util.FluidUtil;
 import micdoodle8.mods.galacticraft.core.util.OxygenUtil;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
@@ -906,15 +908,15 @@ public class EventHandlerGC {
         if (fluidStack == null) {
             return;
         }
-        switch (fluidStack.getFluid().getName()) {
-            case "fluid.rocketfuelmixb", "nitrofuel" -> event.toolTip
-                    .add(StatCollector.translateToLocalFormatted("tooltip.rocket_fuel_tier", 2));
-            case "fluid.rocketfuelmixd" -> event.toolTip
-                    .add(StatCollector.translateToLocalFormatted("tooltip.rocket_fuel_tier", 4));
-            case "fluid.rocketfuelmixc" -> event.toolTip
-                    .add(StatCollector.translateToLocalFormatted("tooltip.rocket_fuel_tier", 6));
-            case "fluid.rocketfuelmixa", "rocket_fuel" -> event.toolTip
-                    .add(StatCollector.translateToLocal("tooltip.rocket_fuel_tier_max"));
+        final Fluid fluid = fluidStack.getFluid();
+        if (FluidUtil.isRegisteredAs(fluid, "fluid.rocketfuelmixb", "nitrofuel")) {
+            event.toolTip.add(StatCollector.translateToLocalFormatted("tooltip.rocket_fuel_tier", 2));
+        } else if (FluidUtil.isRegisteredAs(fluid, "fluid.rocketfuelmixd")) {
+            event.toolTip.add(StatCollector.translateToLocalFormatted("tooltip.rocket_fuel_tier", 4));
+        } else if (FluidUtil.isRegisteredAs(fluid, "fluid.rocketfuelmixc")) {
+            event.toolTip.add(StatCollector.translateToLocalFormatted("tooltip.rocket_fuel_tier", 6));
+        } else if (FluidUtil.isRegisteredAs(fluid, "fluid.rocketfuelmixa", "rocket_fuel")) {
+            event.toolTip.add(StatCollector.translateToLocal("tooltip.rocket_fuel_tier_max"));
         }
     }
 
