@@ -22,13 +22,6 @@ import micdoodle8.mods.galacticraft.planets.mars.dimension.WorldProviderMars;
 
 public class OreGenOtherMods {
 
-    private World worldObj;
-    private Random randomGenerator;
-
-    private int chunkX;
-    private int chunkZ;
-
-    private WorldGenerator oreGen;
     public static ArrayList<OreGenData> data = new ArrayList<>();
 
     static {
@@ -174,14 +167,9 @@ public class OreGenOtherMods {
 
     @SubscribeEvent
     public void onPlanetDecorated(GCCoreEventPopulate.Post event) {
-        this.worldObj = event.worldObj;
-        this.randomGenerator = event.rand;
-        this.chunkX = event.chunkX;
-        this.chunkZ = event.chunkZ;
-
         int dimDetected = 0;
 
-        final WorldProvider prov = this.worldObj.provider;
+        final WorldProvider prov = event.worldObj.provider;
         if (!(prov instanceof IGalacticraftWorldProvider) || prov instanceof WorldProviderSpaceStation) {
             return;
         }
@@ -205,27 +193,36 @@ public class OreGenOtherMods {
 
         for (final OreGenData ore : OreGenOtherMods.data) {
             if (ore.dimRestrict == 0 || ore.dimRestrict == dimDetected) {
-                this.oreGen = new WorldGenMinableMeta(
+                final WorldGenerator oreGen = new WorldGenMinableMeta(
                         ore.oreBlock,
                         ore.sizeCluster,
                         ore.oreMeta,
                         true,
                         stoneBlock,
                         stoneMeta);
-                this.genStandardOre1(ore.numClusters, this.oreGen, ore.minHeight, ore.maxHeight);
+                genStandardOre1(
+                        event.worldObj,
+                        event.rand,
+                        event.chunkX,
+                        event.chunkZ,
+                        ore.numClusters,
+                        oreGen,
+                        ore.minHeight,
+                        ore.maxHeight);
             }
         }
     }
 
-    void genStandardOre1(int amountPerChunk, WorldGenerator worldGenerator, int minY, int maxY) {
+    private static void genStandardOre1(World world, Random rand, int chunkX, int chunkZ, int amountPerChunk,
+            WorldGenerator worldGenerator, int minY, int maxY) {
         for (int var5 = 0; var5 < amountPerChunk; ++var5) {
-            final int var6 = this.chunkX + this.randomGenerator.nextInt(16);
-            final int var7 = this.randomGenerator.nextInt(maxY - minY) + minY;
+            final int var6 = chunkX + rand.nextInt(16);
+            final int var7 = rand.nextInt(maxY - minY) + minY;
             if (var7 < 0) {
                 continue;
             }
-            final int var8 = this.chunkZ + this.randomGenerator.nextInt(16);
-            worldGenerator.generate(this.worldObj, this.randomGenerator, var6, var7, var8);
+            final int var8 = chunkZ + rand.nextInt(16);
+            worldGenerator.generate(world, rand, var6, var7, var8);
         }
     }
 
