@@ -156,7 +156,6 @@ public class TileEntityDungeonSpawner extends TileEntityAdvanced {
         this.playerCheated = nbt.getBoolean("playerCheated");
 
         try {
-            // A boss has to be both an EntityLiving and an IBoss, otherwise keep the default one
             this.bossClass = Class
                     .forName(nbt.getString("bossClass"), false, TileEntityDungeonSpawner.class.getClassLoader())
                     .asSubclass(EntityLiving.class).asSubclass(IBoss.class);
