@@ -1,7 +1,5 @@
 package micdoodle8.mods.galacticraft.core.tick;
 
-import java.awt.image.BufferedImage;
-import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -13,7 +11,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockAir;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.ChunkCoordIntPair;
@@ -39,12 +36,10 @@ import micdoodle8.mods.galacticraft.core.dimension.SpaceRace;
 import micdoodle8.mods.galacticraft.core.dimension.SpaceRaceManager;
 import micdoodle8.mods.galacticraft.core.dimension.WorldDataSpaceRaces;
 import micdoodle8.mods.galacticraft.core.energy.grid.EnergyNetwork;
-import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.oxygen.ThreadFindSeal;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenSealer;
-import micdoodle8.mods.galacticraft.core.util.GCLog;
 import micdoodle8.mods.galacticraft.core.util.MapUtil;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.Footprint;
@@ -58,7 +53,6 @@ public class TickHandlerServer {
     public static Map<Integer, Map<Long, List<Footprint>>> serverFootprintMap = new HashMap<>();
     public static List<BlockVec3Dim> footprintBlockChanges = Lists.newArrayList();
     public static WorldDataSpaceRaces spaceRaceData = null;
-    public static ArrayList<EntityPlayerMP> playersRequestingMapData = Lists.newArrayList();
     private static long tickCount;
     private static final int MAX_BLOCKS_PER_TICK = 50000;
 
@@ -68,7 +62,6 @@ public class TickHandlerServer {
         TickHandlerServer.edgeChecks.clear();
         TickHandlerServer.serverFootprintMap.clear();
         TickHandlerServer.footprintBlockChanges.clear();
-        TickHandlerServer.playersRequestingMapData.clear();
         GalacticraftCore.proxy.getTransmitterUpdateManager().clear();
 
         for (final SpaceRace race : SpaceRaceManager.getSpaceRaces()) {
@@ -288,28 +281,6 @@ public class TickHandlerServer {
                 }
 
                 footprintBlockChanges.clear();
-            }
-
-            if (tickCount % 20 == 0 && !playersRequestingMapData.isEmpty()) {
-                final File baseFolder = new File(
-                        MinecraftServer.getServer().worldServerForDimension(0).getChunkSaveLocation(),
-                        "galacticraft/overworldMap");
-                if (!baseFolder.exists() && !baseFolder.mkdirs()) {
-                    GCLog.severe("Base folder(s) could not be created: " + baseFolder.getAbsolutePath());
-                } else {
-                    final ArrayList<EntityPlayerMP> copy = new ArrayList<>(playersRequestingMapData);
-                    final BufferedImage reusable = new BufferedImage(400, 400, BufferedImage.TYPE_INT_RGB);
-                    for (final EntityPlayerMP playerMP : copy) {
-                        final GCPlayerStats stats = GCPlayerStats.get(playerMP);
-                        MapUtil.makeVanillaMap(
-                                playerMP.dimension,
-                                (int) Math.floor(stats.coordsTeleportedFromX) >> 4,
-                                (int) Math.floor(stats.coordsTeleportedFromZ) >> 4,
-                                baseFolder,
-                                reusable);
-                    }
-                    playersRequestingMapData.removeAll(copy);
-                }
             }
 
             TickHandlerServer.tickCount++;
