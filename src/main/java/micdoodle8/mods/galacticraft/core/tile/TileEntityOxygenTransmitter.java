@@ -11,8 +11,8 @@ import micdoodle8.mods.galacticraft.api.transmission.grid.IGridNetwork;
 import micdoodle8.mods.galacticraft.api.transmission.tile.INetworkProvider;
 import micdoodle8.mods.galacticraft.api.transmission.tile.ITransmitter;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
+import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.oxygen.OxygenNetwork;
-import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
 import micdoodle8.mods.galacticraft.core.util.OxygenUtil;
 
 public abstract class TileEntityOxygenTransmitter extends TileEntityAdvanced implements ITransmitter {
@@ -25,7 +25,7 @@ public abstract class TileEntityOxygenTransmitter extends TileEntityAdvanced imp
     public void validate() {
         super.validate();
         if (!this.worldObj.isRemote) {
-            TickHandlerServer.oxygenTransmitterUpdates.add(this);
+            GalacticraftCore.proxy.getTransmitterUpdateManager().scheduleOxygenUpdate(this);
         }
     }
 

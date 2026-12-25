@@ -21,9 +21,9 @@ import micdoodle8.mods.galacticraft.api.transmission.grid.IElectricityNetwork;
 import micdoodle8.mods.galacticraft.api.transmission.tile.IConductor;
 import micdoodle8.mods.galacticraft.api.transmission.tile.IElectrical;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
+import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.energy.EnergyConfigHandler;
 import micdoodle8.mods.galacticraft.core.energy.EnergyUtil;
-import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.GCLog;
 
@@ -132,7 +132,7 @@ public class EnergyNetwork implements IElectricityNetwork {
             }
 
             if (!this.doneScheduled && this.totalRequested > 0.0F) {
-                TickHandlerServer.scheduleNetworkTick(this);
+                GalacticraftCore.proxy.getTransmitterUpdateManager().scheduleNetworkTick(this);
                 this.doneScheduled = true;
             }
 
@@ -556,12 +556,7 @@ public class EnergyNetwork implements IElectricityNetwork {
         this.availableAcceptors.clear();
         this.totalEnergy = 0F;
         this.totalRequested = 0F;
-        try {
-            final Class<?> clazz = Class.forName("micdoodle8.mods.galacticraft.core.tick.TickHandlerServer");
-            clazz.getMethod("removeNetworkTick", this.getClass()).invoke(null, this);
-        } catch (final Exception e) {
-            e.printStackTrace();
-        }
+        GalacticraftCore.proxy.getTransmitterUpdateManager().removeNetworkTick(this);
     }
 
     @Override

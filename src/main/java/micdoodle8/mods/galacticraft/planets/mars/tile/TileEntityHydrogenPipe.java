@@ -12,7 +12,7 @@ import micdoodle8.mods.galacticraft.api.transmission.tile.IConnector;
 import micdoodle8.mods.galacticraft.api.transmission.tile.INetworkProvider;
 import micdoodle8.mods.galacticraft.api.transmission.tile.ITransmitter;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
-import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
+import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 
 public class TileEntityHydrogenPipe extends TileEntity implements ITransmitter {
 
@@ -29,7 +29,7 @@ public class TileEntityHydrogenPipe extends TileEntity implements ITransmitter {
     public void validate() {
         super.validate();
         if (!this.worldObj.isRemote) {
-            TickHandlerServer.hydrogenTransmitterUpdates.add(this);
+            GalacticraftCore.proxy.getTransmitterUpdateManager().scheduleHydrogenUpdate(this);
         }
 
         if (this.worldObj != null && this.worldObj.isRemote) {
