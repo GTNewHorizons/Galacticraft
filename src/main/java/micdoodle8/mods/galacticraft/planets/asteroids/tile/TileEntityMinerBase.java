@@ -76,6 +76,10 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
             this.findTargetPointsFlag = false;
         }
 
+        if (this.isMaster && !this.worldObj.isRemote && this.ticks % 20 == 0) {
+            this.connectBlocks();
+        }
+
         // TODO: Find linkedminer by UUID and update it if not chunkloaded?
 
         if (!this.isMaster) {
@@ -132,6 +136,24 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
             return master.spawnMiner(player);
         }
         return false;
+    }
+
+    /**
+     * Makes sure that the other blocks of this base know their main block.
+     */
+    private void connectBlocks() {
+        for (int i = 1; i < 8; i++) {
+            final int x = this.xCoord + (i & 1);
+            final int y = this.yCoord + (i >> 1 & 1);
+            final int z = this.zCoord + (i >> 2);
+            if (this.worldObj.blockExists(x, y, z)
+                    && this.worldObj.getTileEntity(x, y, z) instanceof TileEntityMinerBase block
+                    && !block.isMaster
+                    && block.getMaster() != this) {
+                block.setMainBlockPos(this.xCoord, this.yCoord, this.zCoord);
+                block.updateClientFlag = true;
+            }
+        }
     }
 
     /**
