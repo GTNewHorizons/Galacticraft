@@ -72,6 +72,9 @@ public class BlockMinerBaseFull extends BlockTileGC {
     public void breakBlock(World world, int x, int y, int z, Block par5, int par6) {
         final TileEntity tileEntity = world.getTileEntity(x, y, z);
 
+        // Before removing the other blocks, because the main block holds the inventory
+        this.dropEntireInventory(world, x, y, z, par5, par6);
+
         if (tileEntity instanceof TileEntityMinerBase) {
             ((TileEntityMinerBase) tileEntity).onBlockRemoval();
         }
