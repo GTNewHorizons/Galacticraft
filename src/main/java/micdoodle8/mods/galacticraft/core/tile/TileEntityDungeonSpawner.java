@@ -19,6 +19,7 @@ import micdoodle8.mods.galacticraft.core.entities.EntityEvolvedSpider;
 import micdoodle8.mods.galacticraft.core.entities.EntityEvolvedZombie;
 import micdoodle8.mods.galacticraft.core.entities.EntitySkeletonBoss;
 import micdoodle8.mods.galacticraft.core.entities.IBoss;
+import micdoodle8.mods.galacticraft.core.util.GCLog;
 
 public class TileEntityDungeonSpawner extends TileEntityAdvanced {
 
@@ -145,7 +146,6 @@ public class TileEntityDungeonSpawner extends TileEntityAdvanced {
         this.roomSize = size;
     }
 
-    @SuppressWarnings("unchecked")
     @Override
     public void readFromNBT(NBTTagCompound nbt) {
         super.readFromNBT(nbt);
@@ -156,9 +156,11 @@ public class TileEntityDungeonSpawner extends TileEntityAdvanced {
         this.playerCheated = nbt.getBoolean("playerCheated");
 
         try {
-            this.bossClass = (Class<? extends IBoss>) Class.forName(nbt.getString("bossClass"));
-        } catch (final Exception e) {
-            e.printStackTrace();
+            this.bossClass = Class
+                    .forName(nbt.getString("bossClass"), false, TileEntityDungeonSpawner.class.getClassLoader())
+                    .asSubclass(EntityLiving.class).asSubclass(IBoss.class);
+        } catch (final Exception | LinkageError e) {
+            GCLog.info("Dungeon spawner uses its default boss " + this.bossClass.getName());
         }
 
         this.roomCoords = new Vector3();
