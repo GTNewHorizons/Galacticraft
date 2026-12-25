@@ -68,7 +68,7 @@ public class TickHandlerServer {
     public static LinkedList<TileEntityOxygenTransmitter> oxygenTransmitterUpdates = new LinkedList<>();
     public static LinkedList<TileEntityHydrogenPipe> hydrogenTransmitterUpdates = new LinkedList<>();
     public static LinkedList<TileBaseConductor> energyTransmitterUpdates = new LinkedList<>();
-    private final int MAX_BLOCKS_PER_TICK = 50000;
+    private static final int MAX_BLOCKS_PER_TICK = 50000;
 
     public static void restart() {
         TickHandlerServer.scheduledBlockChanges.clear();
