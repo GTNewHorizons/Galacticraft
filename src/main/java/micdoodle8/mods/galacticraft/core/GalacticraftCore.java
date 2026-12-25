@@ -644,6 +644,7 @@ public class GalacticraftCore {
     public void unregisterDims(FMLServerStoppedEvent var1) {
         WorldUtil.unregisterPlanets();
         WorldUtil.unregisterSpaceStations();
+        proxy.getOxygenSealerManager().clear();
     }
 
     private void registerMicroBlocks() {

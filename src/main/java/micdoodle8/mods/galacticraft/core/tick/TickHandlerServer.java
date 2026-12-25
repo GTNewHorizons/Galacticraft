@@ -211,7 +211,7 @@ public class TickHandlerServer {
 
             SpaceRaceManager.tick();
 
-            TileEntityOxygenSealer.onServerTick();
+            GalacticraftCore.proxy.getOxygenSealerManager().onServerTick();
 
             if (TickHandlerServer.tickCount % 100 == 0) {
                 final WorldServer[] worlds = server.worldServers;

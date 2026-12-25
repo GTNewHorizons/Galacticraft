@@ -59,6 +59,7 @@ import net.minecraftforge.event.terraingen.PopulateChunkEvent;
 import net.minecraftforge.event.terraingen.TerrainGen;
 import net.minecraftforge.event.world.ChunkDataEvent;
 import net.minecraftforge.event.world.ChunkEvent.Load;
+import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.event.world.WorldEvent.Save;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -127,6 +128,13 @@ public class EventHandlerGC {
     public void onConfigChanged(ConfigChangedEvent event) {
         if (Constants.MOD_ID_CORE.equals(event.modID)) {
             ConfigManagerCore.syncConfig(false);
+        }
+    }
+
+    @SubscribeEvent
+    public void onWorldUnload(WorldEvent.Unload event) {
+        if (!event.world.isRemote) {
+            GalacticraftCore.proxy.getOxygenSealerManager().onWorldUnload(event.world);
         }
     }
 
