@@ -112,19 +112,6 @@ public class EventHandlerGC {
     public static boolean bedActivated;
 
     @SubscribeEvent
-    public void onRocketLaunch(EntitySpaceshipBase.RocketLaunchEvent event) {
-        // if (!event.entity.worldObj.isRemote &&
-        // event.entity.worldObj.provider.dimensionId == 0)
-        // {
-        // if (event.rocket.riddenByEntity instanceof EntityPlayerMP)
-        // {
-        // TickHandlerServer.playersRequestingMapData.add((EntityPlayerMP)
-        // event.rocket.riddenByEntity);
-        // }
-        // }
-    }
-
-    @SubscribeEvent
     public void onConfigChanged(ConfigChangedEvent event) {
         if (Constants.MOD_ID_CORE.equals(event.modID)) {
             ConfigManagerCore.syncConfig(false);
@@ -135,6 +122,7 @@ public class EventHandlerGC {
     public void onWorldUnload(WorldEvent.Unload event) {
         if (!event.world.isRemote) {
             GalacticraftCore.proxy.getOxygenSealerManager().onWorldUnload(event.world);
+            GalacticraftCore.proxy.getTransmitterUpdateManager().onWorldUnload(event.world);
         }
     }
 

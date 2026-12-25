@@ -645,6 +645,7 @@ public class GalacticraftCore {
         WorldUtil.unregisterPlanets();
         WorldUtil.unregisterSpaceStations();
         proxy.getOxygenSealerManager().clear();
+        TickHandlerServer.restart();
     }
 
     private void registerMicroBlocks() {
