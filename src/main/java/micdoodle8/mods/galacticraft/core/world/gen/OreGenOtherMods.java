@@ -20,9 +20,9 @@ import micdoodle8.mods.galacticraft.core.util.GCLog;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.MarsBlocks;
 import micdoodle8.mods.galacticraft.planets.mars.dimension.WorldProviderMars;
 
-public class OreGenOtherMods {
+public final class OreGenOtherMods {
 
-    public static ArrayList<OreGenData> data = new ArrayList<>();
+    private static final ArrayList<OreGenData> data = new ArrayList<>();
 
     static {
         for (final String str : ConfigManagerCore.oregenIDs) {
@@ -89,7 +89,7 @@ public class OreGenOtherMods {
         }
     }
 
-    public static void addOre(Block block, int meta, int rarity, int depth, int clumpSize, boolean extraRandom,
+    private static void addOre(Block block, int meta, int rarity, int depth, int clumpSize, boolean extraRandom,
             int dim) {
         int clusters = 12;
         int size = 4;
@@ -228,13 +228,13 @@ public class OreGenOtherMods {
 
     public static class OreGenData {
 
-        public Block oreBlock = GCBlocks.blockMoon;
-        public int oreMeta = 0;
-        public int sizeCluster = 4;
-        public int numClusters = 8;
-        public int minHeight = 0;
-        public int maxHeight = 128;
-        public int dimRestrict = 0;
+        public final Block oreBlock;
+        public final int oreMeta;
+        public final int sizeCluster;
+        public final int numClusters;
+        public final int minHeight;
+        public final int maxHeight;
+        public final int dimRestrict;
 
         public OreGenData(Block block, int meta, int num, int cluster, int min, int max, int dim) {
             this.oreBlock = block;
@@ -246,22 +246,5 @@ public class OreGenOtherMods {
             this.dimRestrict = dim;
         }
 
-        public OreGenData(Block block, int meta, int num, int cluster) {
-            this.oreBlock = block;
-            this.oreMeta = meta;
-            this.sizeCluster = cluster;
-            this.numClusters = num;
-            this.minHeight = 0;
-            this.maxHeight = 128;
-        }
-
-        public OreGenData(Block block, int meta, int num) {
-            this.oreBlock = block;
-            this.oreMeta = meta;
-            this.sizeCluster = 4;
-            this.numClusters = num;
-            this.minHeight = 0;
-            this.maxHeight = 128;
-        }
     }
 }
