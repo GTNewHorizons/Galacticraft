@@ -161,7 +161,7 @@ public class TileEntityDungeonSpawner extends TileEntityAdvanced {
                     .forName(nbt.getString("bossClass"), false, TileEntityDungeonSpawner.class.getClassLoader())
                     .asSubclass(EntityLiving.class).asSubclass(IBoss.class);
         } catch (final Exception | LinkageError e) {
-            GCLog.info("Dungeon spawner uses its default boss: " + e);
+            GCLog.info("Dungeon spawner uses its default boss " + this.bossClass.getName());
         }
 
         this.roomCoords = new Vector3();
