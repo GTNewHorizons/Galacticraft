@@ -1,8 +1,6 @@
 package micdoodle8.mods.galacticraft.core.tile;
 
-import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.HashMap;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockAir;
@@ -18,10 +16,12 @@ import net.minecraftforge.common.util.ForgeDirection;
 import cpw.mods.fml.relauncher.Side;
 import micdoodle8.mods.galacticraft.api.item.IItemOxygenSupply;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
+import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
 import micdoodle8.mods.galacticraft.core.energy.tile.EnergyStorageTile;
 import micdoodle8.mods.galacticraft.core.items.GCItems;
 import micdoodle8.mods.galacticraft.core.oxygen.OxygenPressureProtocol;
+import micdoodle8.mods.galacticraft.core.oxygen.OxygenSealerManager;
 import micdoodle8.mods.galacticraft.core.oxygen.ThreadFindSeal;
 import micdoodle8.mods.galacticraft.core.util.Annotations.NetworkedField;
 import micdoodle8.mods.galacticraft.core.util.FluidUtil;
@@ -51,11 +51,9 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements IInvento
     @NetworkedField(targetSide = Side.CLIENT)
     public boolean calculatingSealed;
 
-    public static int countEntities = 0;
-    private static int countTemp = 0;
-    private static boolean sealerCheckedThisTick = false;
-    public static ArrayList<TileEntityOxygenSealer> loadedTiles = new ArrayList<>();
     private static final int UNSEALED_OXYGENPERTICK = 12;
+
+    private final OxygenSealerManager sealerManager = GalacticraftCore.proxy.getOxygenSealerManager();
 
     public TileEntityOxygenSealer() {
         super(10000, UNSEALED_OXYGENPERTICK);
@@ -70,16 +68,16 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements IInvento
     @Override
     public void validate() {
         super.validate();
-        if (!this.worldObj.isRemote && !TileEntityOxygenSealer.loadedTiles.contains(this)) {
-            TileEntityOxygenSealer.loadedTiles.add(this);
+        if (!this.worldObj.isRemote) {
+            this.sealerManager.addSealer(this);
         }
-        this.stopSealThreadCooldown = 126 + countEntities;
+        this.stopSealThreadCooldown = 126 + this.sealerManager.getSealerCount();
     }
 
     @Override
     public void invalidate() {
         if (!this.worldObj.isRemote) {
-            TileEntityOxygenSealer.loadedTiles.remove(this);
+            this.sealerManager.removeSealer(this);
         }
         super.invalidate();
     }
@@ -87,7 +85,7 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements IInvento
     @Override
     public void onChunkUnload() {
         if (!this.worldObj.isRemote) {
-            TileEntityOxygenSealer.loadedTiles.remove(this);
+            this.sealerManager.removeSealer(this);
         }
         super.onChunkUnload();
     }
@@ -153,7 +151,7 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements IInvento
         if (!this.worldObj.isRemote) {
             // Some code to count the number of Oxygen Sealers being updated,
             // tick by tick - needed for queueing
-            TileEntityOxygenSealer.countTemp++;
+            this.sealerManager.countSealerUpdate();
 
             this.active = this.storedOxygen >= 1 && this.hasEnoughEnergyToRun && !this.disabled;
 
@@ -161,11 +159,11 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements IInvento
             // threadSeal is flagged looping
             if (this.stopSealThreadCooldown > 0) {
                 this.stopSealThreadCooldown--;
-            } else if (!TileEntityOxygenSealer.sealerCheckedThisTick) {
+            } else if (!this.sealerManager.isSealerCheckedThisTick()) {
                 // This puts any Sealer which is updated to the back of the queue for updates
-                this.threadCooldownTotal = this.stopSealThreadCooldown = 75 + TileEntityOxygenSealer.countEntities;
+                this.threadCooldownTotal = this.stopSealThreadCooldown = 75 + this.sealerManager.getSealerCount();
                 if (this.active || this.sealed) {
-                    TileEntityOxygenSealer.sealerCheckedThisTick = true;
+                    this.sealerManager.setSealerCheckedThisTick(true);
                     OxygenPressureProtocol.updateSealerStatus(this);
                 }
             }
@@ -183,12 +181,6 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements IInvento
             this.lastDisabled = this.disabled;
             this.lastSealed = this.sealed;
         }
-    }
-
-    public static void onServerTick() {
-        TileEntityOxygenSealer.countEntities = TileEntityOxygenSealer.countTemp;
-        TileEntityOxygenSealer.countTemp = 0;
-        TileEntityOxygenSealer.sealerCheckedThisTick = false;
     }
 
     @Override
@@ -377,19 +369,6 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements IInvento
     @Override
     public EnumSet<ForgeDirection> getOxygenOutputDirections() {
         return EnumSet.noneOf(ForgeDirection.class);
-    }
-
-    public static HashMap<BlockVec3, TileEntityOxygenSealer> getSealersAround(World world, int x, int y, int z,
-            int rSquared) {
-        final HashMap<BlockVec3, TileEntityOxygenSealer> ret = new HashMap<>();
-
-        for (final TileEntityOxygenSealer tile : new ArrayList<>(TileEntityOxygenSealer.loadedTiles)) {
-            if (tile != null && tile.getWorldObj() == world && tile.getDistanceFrom(x, y, z) < rSquared) {
-                ret.put(new BlockVec3(tile.xCoord, tile.yCoord, tile.zCoord), tile);
-            }
-        }
-
-        return ret;
     }
 
     public static TileEntityOxygenSealer getNearestSealer(World world, double x, double y, double z) {
