@@ -1,13 +1,10 @@
 package micdoodle8.mods.galacticraft.core.entities.player;
 
-import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map.Entry;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
@@ -32,14 +29,11 @@ import net.minecraft.world.WorldServer;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.EntityEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 
 import cpw.mods.fml.common.FMLCommonHandler;
-import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent;
-import cpw.mods.fml.common.gameevent.PlayerEvent.PlayerRespawnEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
@@ -84,35 +78,16 @@ import micdoodle8.mods.galacticraft.planets.asteroids.dimension.WorldProviderAst
 public class GCPlayerHandler {
 
     private final boolean isClient;
-    private final ConcurrentHashMap<UUID, GCPlayerStats> playerStatsMap = new ConcurrentHashMap<>();
     private final HashMap<Item, Item> torchItems = new HashMap<>();
 
     public GCPlayerHandler(Side side) {
         this.isClient = side == Side.CLIENT;
     }
 
-    public ConcurrentHashMap<UUID, GCPlayerStats> getServerStatList() {
-        return this.playerStatsMap;
-    }
-
     @SubscribeEvent
     public void onPlayerLogin(PlayerLoggedInEvent event) {
         if (event.player instanceof EntityPlayerMP) {
             this.onPlayerLogin((EntityPlayerMP) event.player);
-        }
-    }
-
-    @SubscribeEvent(priority = EventPriority.LOW)
-    public void onPlayerDies(LivingDeathEvent event) {
-        if (event.entity instanceof EntityPlayerMP player) {
-            this.onPlayerDies(player);
-        }
-    }
-
-    @SubscribeEvent
-    public void onPlayerRespawn(PlayerRespawnEvent event) {
-        if (event.player instanceof EntityPlayerMP) {
-            this.onPlayerRespawn((EntityPlayerMP) event.player);
         }
     }
 
@@ -147,11 +122,6 @@ public class GCPlayerHandler {
     }
 
     private void onPlayerLogin(EntityPlayerMP player) {
-        final GCPlayerStats oldData = this.playerStatsMap.get(player.getPersistentID());
-        if (oldData != null) {
-            oldData.saveNBTData(player.getEntityData());
-        }
-
         final GCPlayerStats stats = GCPlayerStats.get(player);
 
         GalacticraftCore.packetPipeline
@@ -162,24 +132,6 @@ public class GCPlayerHandler {
         }
         GalacticraftCore.packetPipeline
                 .sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_STATS, new Object[] { stats.buildFlags }), player);
-    }
-
-    private void onPlayerDies(EntityPlayerMP player) {
-        GCPlayerStats stats = GCPlayerStats.get(player);
-        if (stats != null) {
-            this.playerStatsMap.put(player.getPersistentID(), stats);
-        }
-    }
-
-    private void onPlayerRespawn(EntityPlayerMP player) {
-        final GCPlayerStats oldData = this.playerStatsMap.remove(player.getPersistentID());
-        final GCPlayerStats stats = GCPlayerStats.get(player);
-
-        if (oldData != null) {
-            stats.copyFrom(oldData, true);
-        }
-
-        stats.player = new WeakReference<>(player);
     }
 
     // --- WitchingGadgets Translucent II enchant support
