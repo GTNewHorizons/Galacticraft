@@ -64,11 +64,6 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
     public void updateEntity() {
         super.updateEntity();
 
-        if (this.updateClientFlag) {
-            this.updateClient();
-            this.updateClientFlag = false;
-        }
-
         if (this.findTargetPointsFlag) {
             if (this.isMaster && this.linkedMiner != null) {
                 this.findTargetPoints();
@@ -108,6 +103,12 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
                     this.extractEnergyGC(null, master.receiveEnergyGC(null, hasEnergy, false), false);
                 }
             }
+        }
+
+        // After copying the facing, so that clients only get the new one
+        if (this.updateClientFlag) {
+            this.updateClient();
+            this.updateClientFlag = false;
         }
 
         // Used for refreshing client with linked miner position data
@@ -464,7 +465,7 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
         }
 
         if (!this.worldObj.isRemote) {
-            this.updateClient();
+            this.updateClientFlag = true;
         }
 
         this.markDirty();
