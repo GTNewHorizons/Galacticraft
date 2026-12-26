@@ -202,9 +202,8 @@ public class EventHandlerGC {
 
     @SubscribeEvent
     public void onPlayerClone(PlayerEvent.Clone event) {
-        if (event.wasDeath && event.entityPlayer instanceof EntityPlayerMP player
-                && event.original instanceof EntityPlayerMP oldPlayer) {
-            GCPlayerStats.get(player).copyFrom(
+        if (event.entityPlayer instanceof EntityPlayerMP player && event.original instanceof EntityPlayerMP oldPlayer) {
+            if (event.wasDeath) GCPlayerStats.get(player).copyFrom(
                     GCPlayerStats.get(oldPlayer),
                     player.worldObj.getGameRules().getGameRuleBooleanValue("keepInventory")
                             || GCPlayerHandler.hasStickyItems(oldPlayer));
@@ -678,7 +677,6 @@ public class EventHandlerGC {
                     stats.extendedInventory.setInventorySlotContents(i, null);
                 }
             }
-            playerMP.captureDrops = false;
         }
     }
 
