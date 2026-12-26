@@ -60,6 +60,7 @@ import net.minecraftforge.event.terraingen.PopulateChunkEvent;
 import net.minecraftforge.event.terraingen.TerrainGen;
 import net.minecraftforge.event.world.ChunkDataEvent;
 import net.minecraftforge.event.world.ChunkEvent.Load;
+import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.event.world.WorldEvent.Save;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -76,7 +77,6 @@ import micdoodle8.mods.galacticraft.api.event.oxygen.GCCoreOxygenSuffocationEven
 import micdoodle8.mods.galacticraft.api.item.IKeyItem;
 import micdoodle8.mods.galacticraft.api.item.IKeyable;
 import micdoodle8.mods.galacticraft.api.prefab.entity.EntityAutoRocket;
-import micdoodle8.mods.galacticraft.api.prefab.entity.EntitySpaceshipBase;
 import micdoodle8.mods.galacticraft.api.recipe.ISchematicPage;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicEvent.FlipPage;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicEvent.Unlock;
@@ -113,22 +113,17 @@ public class EventHandlerGC {
     public static boolean bedActivated;
 
     @SubscribeEvent
-    public void onRocketLaunch(EntitySpaceshipBase.RocketLaunchEvent event) {
-        // if (!event.entity.worldObj.isRemote &&
-        // event.entity.worldObj.provider.dimensionId == 0)
-        // {
-        // if (event.rocket.riddenByEntity instanceof EntityPlayerMP)
-        // {
-        // TickHandlerServer.playersRequestingMapData.add((EntityPlayerMP)
-        // event.rocket.riddenByEntity);
-        // }
-        // }
-    }
-
-    @SubscribeEvent
     public void onConfigChanged(ConfigChangedEvent event) {
         if (Constants.MOD_ID_CORE.equals(event.modID)) {
             ConfigManagerCore.syncConfig(false);
+        }
+    }
+
+    @SubscribeEvent
+    public void onWorldUnload(WorldEvent.Unload event) {
+        if (!event.world.isRemote) {
+            GalacticraftCore.proxy.getOxygenSealerManager().onWorldUnload(event.world);
+            GalacticraftCore.proxy.getTransmitterUpdateManager().onWorldUnload(event.world);
         }
     }
 

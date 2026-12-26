@@ -12,8 +12,13 @@ import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
+import micdoodle8.mods.galacticraft.core.oxygen.OxygenSealerManager;
+import micdoodle8.mods.galacticraft.core.tick.TransmitterUpdateManager;
 
 public class CommonProxyCore {
+
+    private final OxygenSealerManager oxygenSealerManager = new OxygenSealerManager();
+    private final TransmitterUpdateManager transmitterUpdateManager = new TransmitterUpdateManager();
 
     public void preInit(FMLPreInitializationEvent event) {}
 
@@ -52,5 +57,13 @@ public class CommonProxyCore {
             return ((NetHandlerPlayServer) handler).playerEntity;
         }
         return null;
+    }
+
+    public OxygenSealerManager getOxygenSealerManager() {
+        return this.oxygenSealerManager;
+    }
+
+    public TransmitterUpdateManager getTransmitterUpdateManager() {
+        return this.transmitterUpdateManager;
     }
 }
