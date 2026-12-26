@@ -175,6 +175,7 @@ public class TileEntityCargoUnloader extends TileBaseElectricBlockWithInventory
 
             if (stackAt != null && stackAt.getItem() == stack.getItem()
                     && stackAt.getItemDamage() == stack.getItemDamage()
+                    && ItemStack.areItemStackTagsEqual(stackAt, stack)
                     && stackAt.stackSize < stackAt.getMaxStackSize()) {
                 if (stackAt.stackSize + stack.stackSize <= stackAt.getMaxStackSize()) {
                     if (doAdd) {
