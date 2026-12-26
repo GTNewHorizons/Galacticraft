@@ -20,16 +20,9 @@ import micdoodle8.mods.galacticraft.core.util.GCLog;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.MarsBlocks;
 import micdoodle8.mods.galacticraft.planets.mars.dimension.WorldProviderMars;
 
-public class OreGenOtherMods {
+public final class OreGenOtherMods {
 
-    private World worldObj;
-    private Random randomGenerator;
-
-    private int chunkX;
-    private int chunkZ;
-
-    private WorldGenerator oreGen;
-    public static ArrayList<OreGenData> data = new ArrayList<>();
+    private static final ArrayList<OreGenData> data = new ArrayList<>();
 
     static {
         for (final String str : ConfigManagerCore.oregenIDs) {
@@ -96,7 +89,7 @@ public class OreGenOtherMods {
         }
     }
 
-    public static void addOre(Block block, int meta, int rarity, int depth, int clumpSize, boolean extraRandom,
+    private static void addOre(Block block, int meta, int rarity, int depth, int clumpSize, boolean extraRandom,
             int dim) {
         int clusters = 12;
         int size = 4;
@@ -174,14 +167,9 @@ public class OreGenOtherMods {
 
     @SubscribeEvent
     public void onPlanetDecorated(GCCoreEventPopulate.Post event) {
-        this.worldObj = event.worldObj;
-        this.randomGenerator = event.rand;
-        this.chunkX = event.chunkX;
-        this.chunkZ = event.chunkZ;
-
         int dimDetected = 0;
 
-        final WorldProvider prov = this.worldObj.provider;
+        final WorldProvider prov = event.worldObj.provider;
         if (!(prov instanceof IGalacticraftWorldProvider) || prov instanceof WorldProviderSpaceStation) {
             return;
         }
@@ -205,39 +193,48 @@ public class OreGenOtherMods {
 
         for (final OreGenData ore : OreGenOtherMods.data) {
             if (ore.dimRestrict == 0 || ore.dimRestrict == dimDetected) {
-                this.oreGen = new WorldGenMinableMeta(
+                final WorldGenerator oreGen = new WorldGenMinableMeta(
                         ore.oreBlock,
                         ore.sizeCluster,
                         ore.oreMeta,
                         true,
                         stoneBlock,
                         stoneMeta);
-                this.genStandardOre1(ore.numClusters, this.oreGen, ore.minHeight, ore.maxHeight);
+                genStandardOre1(
+                        event.worldObj,
+                        event.rand,
+                        event.chunkX,
+                        event.chunkZ,
+                        ore.numClusters,
+                        oreGen,
+                        ore.minHeight,
+                        ore.maxHeight);
             }
         }
     }
 
-    void genStandardOre1(int amountPerChunk, WorldGenerator worldGenerator, int minY, int maxY) {
+    private static void genStandardOre1(World world, Random rand, int chunkX, int chunkZ, int amountPerChunk,
+            WorldGenerator worldGenerator, int minY, int maxY) {
         for (int var5 = 0; var5 < amountPerChunk; ++var5) {
-            final int var6 = this.chunkX + this.randomGenerator.nextInt(16);
-            final int var7 = this.randomGenerator.nextInt(maxY - minY) + minY;
+            final int var6 = chunkX + rand.nextInt(16);
+            final int var7 = rand.nextInt(maxY - minY) + minY;
             if (var7 < 0) {
                 continue;
             }
-            final int var8 = this.chunkZ + this.randomGenerator.nextInt(16);
-            worldGenerator.generate(this.worldObj, this.randomGenerator, var6, var7, var8);
+            final int var8 = chunkZ + rand.nextInt(16);
+            worldGenerator.generate(world, rand, var6, var7, var8);
         }
     }
 
     public static class OreGenData {
 
-        public Block oreBlock = GCBlocks.blockMoon;
-        public int oreMeta = 0;
-        public int sizeCluster = 4;
-        public int numClusters = 8;
-        public int minHeight = 0;
-        public int maxHeight = 128;
-        public int dimRestrict = 0;
+        public final Block oreBlock;
+        public final int oreMeta;
+        public final int sizeCluster;
+        public final int numClusters;
+        public final int minHeight;
+        public final int maxHeight;
+        public final int dimRestrict;
 
         public OreGenData(Block block, int meta, int num, int cluster, int min, int max, int dim) {
             this.oreBlock = block;
@@ -249,22 +246,5 @@ public class OreGenOtherMods {
             this.dimRestrict = dim;
         }
 
-        public OreGenData(Block block, int meta, int num, int cluster) {
-            this.oreBlock = block;
-            this.oreMeta = meta;
-            this.sizeCluster = cluster;
-            this.numClusters = num;
-            this.minHeight = 0;
-            this.maxHeight = 128;
-        }
-
-        public OreGenData(Block block, int meta, int num) {
-            this.oreBlock = block;
-            this.oreMeta = meta;
-            this.sizeCluster = 4;
-            this.numClusters = num;
-            this.minHeight = 0;
-            this.maxHeight = 128;
-        }
     }
 }

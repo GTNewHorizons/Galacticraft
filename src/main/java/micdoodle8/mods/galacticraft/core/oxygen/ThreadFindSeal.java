@@ -26,6 +26,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
+import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.blocks.BlockUnlitTorch;
 import micdoodle8.mods.galacticraft.core.blocks.GCBlocks;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
@@ -76,7 +77,8 @@ public class ThreadFindSeal {
         this.checkedInit();
         this.torchesToUpdate = new LinkedList<>();
 
-        this.sealersAround = TileEntityOxygenSealer.getSealersAround(world, head.x, head.y, head.z, 1024 * 1024);
+        this.sealersAround = GalacticraftCore.proxy.getOxygenSealerManager()
+                .getSealersAround(world, head.x, head.y, head.z, 1024 * 1024);
 
         // If called by a sealer test the head block and if partiallySealable mark its
         // sides done as required
@@ -251,7 +253,8 @@ public class ThreadFindSeal {
                             }
                             this.head = newhead.clone();
                             otherSealer.threadSeal = this;
-                            otherSealer.stopSealThreadCooldown = 75 + TileEntityOxygenSealer.countEntities;
+                            otherSealer.stopSealThreadCooldown = 75
+                                    + GalacticraftCore.proxy.getOxygenSealerManager().getSealerCount();
                             checkedSave += this.checkedSize;
                             break;
                         }
@@ -297,7 +300,7 @@ public class ThreadFindSeal {
 
         // If it is sealed, cooldown can be extended as frequent checks are not needed
         if (headSealer != null) {
-            headSealer.stopSealThreadCooldown = 75 + TileEntityOxygenSealer.countEntities;
+            headSealer.stopSealThreadCooldown = 75 + GalacticraftCore.proxy.getOxygenSealerManager().getSealerCount();
         }
 
         for (final TileEntityOxygenSealer sealer : this.sealers) {
