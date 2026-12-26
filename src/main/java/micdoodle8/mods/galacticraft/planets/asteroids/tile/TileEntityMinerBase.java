@@ -91,6 +91,9 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
                     this.facing = master.facing;
                     super.updateFacing();
                     this.markDirty();
+                    if (!this.worldObj.isRemote) {
+                        this.updateClientFlag = true;
+                    }
                 }
 
                 float energyLimit = master.storage.getCapacityGC() - master.storage.getEnergyStoredGC();
