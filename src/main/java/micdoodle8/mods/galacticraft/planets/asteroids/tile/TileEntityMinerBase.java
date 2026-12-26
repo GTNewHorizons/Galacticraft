@@ -167,8 +167,20 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
             return null;
         }
 
-        final TileEntity tileEntity = this.mainBlockPosition.getTileEntity(this.worldObj);
-        return tileEntity instanceof TileEntityMinerBase ? (TileEntityMinerBase) tileEntity : null;
+        return this.findMainBlock();
+    }
+
+    /**
+     * Same as getMaster(), but loads the main block if needed.
+     */
+    private TileEntityMinerBase findMainBlock() {
+        final BlockVec3 main = this.mainBlockPosition;
+        // This block has to be inside the 2x2x2 base that starts at the main block
+        if (main == null || (this.xCoord - main.x | this.yCoord - main.y | this.zCoord - main.z) >>> 1 != 0) {
+            return null;
+        }
+
+        return main.getTileEntity(this.worldObj) instanceof TileEntityMinerBase base && base.isMaster ? base : null;
     }
 
     @Override
@@ -367,9 +379,9 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
         }
 
         // Not getMaster(), because the whole base is always removed together
-        final BlockVec3 main = this.mainBlockPosition;
-        if (main != null && main.getTileEntity(this.worldObj) instanceof TileEntityMinerBase) {
-            this.worldObj.func_147480_a(main.x, main.y, main.z, false);
+        final TileEntityMinerBase main = this.findMainBlock();
+        if (main != null) {
+            this.worldObj.func_147480_a(main.xCoord, main.yCoord, main.zCoord, false);
         }
     }
 
