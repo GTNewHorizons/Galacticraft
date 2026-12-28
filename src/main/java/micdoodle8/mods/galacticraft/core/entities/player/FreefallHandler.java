@@ -25,12 +25,10 @@ import micdoodle8.mods.galacticraft.core.entities.EntityLanderBase;
 
 public class FreefallHandler {
 
-    private static double pPrevMotionX;
-    public static double pPrevMotionY;
-    private static double pPrevMotionZ;
-    public static boolean sneakLast;
-
     private final GCPlayerStatsClient stats;
+    private double pPrevMotionX;
+    private double pPrevMotionY;
+    private double pPrevMotionZ;
 
     public FreefallHandler(GCPlayerStatsClient statsClient) {
         this.stats = statsClient;
@@ -162,21 +160,10 @@ public class FreefallHandler {
     }
 
     @SideOnly(Side.CLIENT)
-    public static void setupFreefallPre(EntityPlayerSP p) {
-        pPrevMotionX = p.motionX;
-        pPrevMotionY = p.motionY;
-        pPrevMotionZ = p.motionZ;
-    }
-
-    public static void updateFreefall(EntityPlayer p) {
-        pPrevMotionX = p.motionX;
-        pPrevMotionY = p.motionY;
-        pPrevMotionZ = p.motionZ;
-    }
-
-    @SideOnly(Side.CLIENT)
     public void preVanillaMotion(EntityPlayerSP p) {
-        FreefallHandler.setupFreefallPre(p);
+        this.pPrevMotionX = p.motionX;
+        this.pPrevMotionY = p.motionY;
+        this.pPrevMotionZ = p.motionZ;
         this.stats.pWasOnGround = p.onGround;
     }
 
@@ -221,9 +208,9 @@ public class FreefallHandler {
 
             p.capabilities.isFlying = true;
             // Half the normal acceleration in Creative mode
-            final double dx = p.motionX - FreefallHandler.pPrevMotionX;
-            final double dy = p.motionY - FreefallHandler.pPrevMotionY;
-            final double dz = p.motionZ - FreefallHandler.pPrevMotionZ;
+            final double dx = p.motionX - this.pPrevMotionX;
+            final double dy = p.motionY - this.pPrevMotionY;
+            final double dz = p.motionZ - this.pPrevMotionZ;
             p.motionX -= dx / 1.2;
             p.motionY -= dy / 1.2;
             p.motionZ -= dz / 1.2;
@@ -257,7 +244,7 @@ public class FreefallHandler {
         } else
         // Not freefall - within arm's length of something or jumping
         {
-            final double dy = p.motionY - FreefallHandler.pPrevMotionY;
+            final double dy = p.motionY - this.pPrevMotionY;
             // if (p.motionY < 0 && this.pPrevMotionY >= 0) p.posY -= p.motionY;
             // if (p.motionY != 0) p.motionY = this.pPrevMotionY;
             if (p.movementInput.jump) {
@@ -290,9 +277,5 @@ public class FreefallHandler {
         if (doCentrifugal && !p.onGround) {
             spinManager.applyCentrifugalForce(p);
         }
-
-        FreefallHandler.pPrevMotionX = p.motionX;
-        FreefallHandler.pPrevMotionY = p.motionY;
-        FreefallHandler.pPrevMotionZ = p.motionZ;
     }
 }

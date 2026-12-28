@@ -8,8 +8,7 @@ import com.gtnewhorizon.gtnhmixins.builders.TargetModBuilder;
 public enum TargetedMod implements ITargetMod {
 
     DRAGONAPI("Reika.DragonAPI.Auxiliary.DragonAPIASMHandler", "DragonAPI"),
-    OPTIFINE("optifine.OptiFineForgeTweaker", "Optifine"),
-    PLAYERAPI("api.player.forge.PlayerAPIPlugin", "PlayerAPI");
+    OPTIFINE("optifine.OptiFineForgeTweaker", "Optifine");
 
     private final TargetModBuilder builder;
 
