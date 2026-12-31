@@ -356,38 +356,22 @@ public class EnergyUtil {
 
             try {
                 final Class<?> clazz = Class.forName("ic2.api.energy.tile.IEnergySink");
-
                 GCLog.debug("Found IC2 IEnergySink class OK");
-
                 try {
-                    // 1.7.2 version
-                    EnergyUtil.demandedEnergyIC2 = clazz.getMethod("demandedEnergyUnits");
-                } catch (final Exception e) {
-                    // if that fails, try 1.7.10 version
-                    try {
-                        EnergyUtil.demandedEnergyIC2 = clazz.getMethod("getDemandedEnergy");
-                    } catch (final Exception ee) {
-                        ee.printStackTrace();
-                    }
+                    EnergyUtil.demandedEnergyIC2 = clazz.getMethod("getDemandedEnergy");
+                } catch (final Exception ee) {
+                    ee.printStackTrace();
                 }
 
                 GCLog.debug("Set IC2 demandedEnergy method OK");
 
                 try {
-                    // 1.7.2 version
                     EnergyUtil.injectEnergyIC2 = clazz
-                            .getMethod("injectEnergyUnits", ForgeDirection.class, double.class);
-                    GCLog.debug("IC2 inject 1.7.2 succeeded");
-                } catch (final Exception e) {
-                    // if that fails, try 1.7.10 version
-                    try {
-                        EnergyUtil.injectEnergyIC2 = clazz
-                                .getMethod("injectEnergy", ForgeDirection.class, double.class, double.class);
-                        EnergyUtil.voltageParameterIC2 = true;
-                        GCLog.debug("IC2 inject 1.7.10 succeeded");
-                    } catch (final Exception ee) {
-                        ee.printStackTrace();
-                    }
+                            .getMethod("injectEnergy", ForgeDirection.class, double.class, double.class);
+                    EnergyUtil.voltageParameterIC2 = true;
+                    GCLog.debug("IC2 inject 1.7.10 succeeded");
+                } catch (final Exception ee) {
+                    ee.printStackTrace();
                 }
 
                 final Class<?> clazzSource = Class.forName("ic2.api.energy.tile.IEnergySource");

@@ -12,6 +12,10 @@ public interface IPlayerClient {
 
     void onLivingUpdatePost(EntityPlayerSP player);
 
+    void beforeUpdateEntityActionState(EntityPlayerSP player);
+
+    void afterUpdateEntityActionState(EntityPlayerSP player);
+
     float getBedOrientationInDegrees(EntityPlayerSP player, float vanillaDegrees);
 
     boolean isEntityInsideOpaqueBlock(EntityPlayerSP player, boolean vanillaInside);
