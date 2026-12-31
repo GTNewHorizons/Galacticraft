@@ -25,6 +25,7 @@ import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.GuiIdsPlanets;
+import micdoodle8.mods.galacticraft.planets.asteroids.blocks.AsteroidBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.WorldProviderAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.EntityAstroMiner;
 import micdoodle8.mods.galacticraft.planets.asteroids.items.AsteroidsItems;
@@ -43,6 +44,11 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
     public boolean updateClientFlag;
     public boolean findTargetPointsFlag;
     public int linkCountDown = 0;
+    /**
+     * Whether the other blocks of the base drop as items when they are removed together with this one, or null if it
+     * isn't known how this block is removed
+     */
+    public Boolean dropBlocks;
 
     /**
      * The number of players currently using this chest
@@ -166,6 +172,21 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
 
         final TileEntity tileEntity = this.mainBlockPosition.getTileEntity(this.worldObj);
         return tileEntity instanceof TileEntityMinerBase ? (TileEntityMinerBase) tileEntity : null;
+    }
+
+    public boolean shouldDropBlocks() {
+        // Only when the removal is final
+        return this.dropBlocks != null ? this.dropBlocks : !this.worldObj.captureBlockSnapshots;
+    }
+
+    /**
+     * Same as getMaster(), but loads the main block's chunk if needed.
+     */
+    public TileEntityMinerBase loadMaster() {
+        if (this.mainBlockPosition != null) {
+            this.mainBlockPosition.getTileEntity(this.worldObj);
+        }
+        return this.getMaster();
     }
 
     @Override
@@ -396,10 +417,19 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
 
     @Override
     public void onDestroy(TileEntity callingBlock) {
+        final boolean drop = this.shouldDropBlocks();
         for (int x = 0; x < 2; x++) {
             for (int y = 0; y < 2; y++) {
                 for (int z = 0; z < 2; z++) {
-                    this.worldObj.func_147480_a(this.xCoord + x, this.yCoord + y, this.zCoord + z, false);
+                    if (this.worldObj.getBlock(this.xCoord + x, this.yCoord + y, this.zCoord + z)
+                            == AsteroidBlocks.minerBaseFull
+                            && this.worldObj.getTileEntity(
+                                    this.xCoord + x,
+                                    this.yCoord + y,
+                                    this.zCoord + z) instanceof TileEntityMinerBase block) {
+                        block.dropBlocks = drop;
+                        this.worldObj.func_147480_a(this.xCoord + x, this.yCoord + y, this.zCoord + z, drop);
+                    }
                 }
             }
         }

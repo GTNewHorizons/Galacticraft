@@ -1,6 +1,5 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.blocks;
 
-import java.util.ArrayList;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -75,11 +74,28 @@ public class BlockMinerBaseFull extends BlockTileGC {
         // Before removing the other blocks, because the main block holds the inventory
         this.dropEntireInventory(world, x, y, z, par5, par6);
 
-        if (tileEntity instanceof TileEntityMinerBase) {
-            ((TileEntityMinerBase) tileEntity).onBlockRemoval();
+        if (tileEntity instanceof TileEntityMinerBase base) {
+            final boolean drop = base.shouldDropBlocks();
+            final TileEntityMinerBase main = base.loadMaster();
+            if (main != null) {
+                main.dropBlocks = drop;
+            }
+            base.onBlockRemoval();
+            if (main != null && main.isInvalid() && drop) {
+                // It only dropped the other blocks, not itself
+                this.dropBlockAsItem(world, main.xCoord, main.yCoord, main.zCoord, 0, 0);
+            }
         }
 
         super.breakBlock(world, x, y, z, par5, par6);
+    }
+
+    @Override
+    public boolean removedByPlayer(World world, EntityPlayer player, int x, int y, int z, boolean willHarvest) {
+        if (world.getTileEntity(x, y, z) instanceof TileEntityMinerBase base) {
+            base.dropBlocks = willHarvest;
+        }
+        return super.removedByPlayer(world, player, x, y, z, willHarvest);
     }
 
     @Override
@@ -95,13 +111,6 @@ public class BlockMinerBaseFull extends BlockTileGC {
     @Override
     public Item getItemDropped(int par1, Random par2Random, int par3) {
         return Item.getItemFromBlock(AsteroidBlocks.blockMinerBase);
-    }
-
-    @Override
-    public ArrayList<ItemStack> getDrops(World world, int x, int y, int z, int metadata, int fortune) {
-        final ArrayList<ItemStack> ret = new ArrayList<>();
-        ret.add(new ItemStack(Item.getItemFromBlock(AsteroidBlocks.blockMinerBase), 8, 0));
-        return ret;
     }
 
     @Override
