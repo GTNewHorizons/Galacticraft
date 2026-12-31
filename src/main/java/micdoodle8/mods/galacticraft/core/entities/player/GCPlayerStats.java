@@ -347,7 +347,9 @@ public class GCPlayerStats implements IExtendedEntityProperties {
     }
 
     @Override
-    public void init(Entity entity, World world) {}
+    public void init(Entity entity, World world) {
+        player = new WeakReference<>((EntityPlayerMP) entity);
+    }
 
     public static void register(EntityPlayerMP player) {
         player.registerExtendedProperties(GCPlayerStats.GC_PLAYER_PROP, new GCPlayerStats(player));

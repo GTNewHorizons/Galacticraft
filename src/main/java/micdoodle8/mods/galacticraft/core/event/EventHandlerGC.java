@@ -203,9 +203,10 @@ public class EventHandlerGC {
     @SubscribeEvent
     public void onPlayerClone(PlayerEvent.Clone event) {
         if (event.entityPlayer instanceof EntityPlayerMP player && event.original instanceof EntityPlayerMP oldPlayer) {
-            GCPlayerStats.get(player).copyFrom(
+            if (event.wasDeath) GCPlayerStats.get(player).copyFrom(
                     GCPlayerStats.get(oldPlayer),
-                    !event.wasDeath || player.worldObj.getGameRules().getGameRuleBooleanValue("keepInventory"));
+                    player.worldObj.getGameRules().getGameRuleBooleanValue("keepInventory")
+                            || GCPlayerHandler.hasStickyItems(oldPlayer));
             TileEntityTelemetry.updateLinkedPlayer(oldPlayer, player);
         }
     }
@@ -665,21 +666,16 @@ public class EventHandlerGC {
 
     @SubscribeEvent
     public void onPlayerDeath(PlayerDropsEvent event) {
-        if (event.entityLiving instanceof EntityPlayerMP) {
-            if (!GCPlayerHandler.hasStickyItems(event.entityPlayer)) {
-                final GCPlayerStats stats = GalacticraftCore.handler.getServerStatList()
-                        .get(event.entityLiving.getUniqueID());
-                event.entityLiving.captureDrops = true;
-                for (int i = stats.extendedInventory.getSizeInventory() - 1; i >= 0; i--) {
-                    final ItemStack stack = stats.extendedInventory.getStackInSlot(i);
+        if (event.entityLiving instanceof EntityPlayerMP playerMP && !GCPlayerHandler.hasStickyItems(playerMP)) {
+            final GCPlayerStats stats = GCPlayerStats.get(playerMP);
+            playerMP.captureDrops = true;
+            for (int i = stats.extendedInventory.getSizeInventory() - 1; i >= 0; i--) {
+                final ItemStack stack = stats.extendedInventory.getStackInSlot(i);
 
-                    if (stack != null) {
-                        ((EntityPlayerMP) event.entityLiving).func_146097_a(stack, true, false);
-                        stats.extendedInventory.setInventorySlotContents(i, null);
-                    }
+                if (stack != null) {
+                    playerMP.func_146097_a(stack, true, false);
+                    stats.extendedInventory.setInventorySlotContents(i, null);
                 }
-                event.entityLiving.captureDrops = false;
-                GalacticraftCore.handler.getServerStatList().put(event.entityLiving.getUniqueID(), stats);
             }
         }
     }
