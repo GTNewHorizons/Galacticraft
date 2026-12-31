@@ -126,7 +126,7 @@ public class PlayerClient implements IPlayerClient {
                     player.limbSwing -= adjust;
                 }
                 player.limbSwingAmount *= 0.9F;
-            } else if (stats.inFreefallLast && this.downMot2 < -0.008D) {
+            } else if (stats.inFreefallLast && this.downMot2 < -0.008D && !FreefallHandler.isCreativeFlying(player)) {
                 stats.landingTicks = 5 - (int) (Math.min(this.downMot2, stats.downMotionLast) * 40);
                 if (stats.landingTicks > GCPlayerStatsClient.MAX_LANDINGTICKS) {
                     if (stats.landingTicks > GCPlayerStatsClient.MAX_LANDINGTICKS + 4) {
@@ -213,7 +213,7 @@ public class PlayerClient implements IPlayerClient {
 
     @Override
     public void beforeUpdateEntityActionState(EntityPlayerSP player) {
-        if (player.worldObj.provider instanceof IZeroGDimension) {
+        if (player.worldObj.provider instanceof IZeroGDimension && !FreefallHandler.isCreativeFlying(player)) {
             final GCPlayerStatsClient stats = GCPlayerStatsClient.get(player);
             if (stats.landingTicks > 0) {
                 player.ySize = stats.landingYOffset[stats.landingTicks];
@@ -232,7 +232,7 @@ public class PlayerClient implements IPlayerClient {
 
     @Override
     public void afterUpdateEntityActionState(EntityPlayerSP player) {
-        if (player.worldObj.provider instanceof IZeroGDimension) {
+        if (player.worldObj.provider instanceof IZeroGDimension && !FreefallHandler.isCreativeFlying(player)) {
             player.setJumping(false);
             if (player.boundingBox.minY % 1F == 0.5F) {
                 player.boundingBox.minY += 0.00001F;

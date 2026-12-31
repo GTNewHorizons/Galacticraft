@@ -29,12 +29,20 @@ public class FreefallHandler {
     private double pPrevMotionX;
     private double pPrevMotionY;
     private double pPrevMotionZ;
+    private boolean clientOnlyFlight;
 
     public FreefallHandler(GCPlayerStatsClient statsClient) {
         this.stats = statsClient;
     }
 
+    public static boolean isCreativeFlying(EntityPlayer player) {
+        return player.capabilities.allowFlying && player.capabilities.isFlying;
+    }
+
     public static boolean testFreefall(EntityPlayer player) {
+        if (player.worldObj.provider instanceof IZeroGDimension && isCreativeFlying(player)) {
+            return false;
+        }
         final ZeroGravityEvent zeroGEvent = new ZeroGravityEvent.InFreefall(player);
         MinecraftForge.EVENT_BUS.post(zeroGEvent);
         if (zeroGEvent.isCanceled()) {
@@ -174,6 +182,17 @@ public class FreefallHandler {
         if (!(worldProvider instanceof IZeroGDimension)) {
             return;
         }
+        if (isCreativeFlying(p)) {
+            // Equipment may grant allowFlying while GC already has isFlying set locally.
+            if (this.clientOnlyFlight) {
+                p.sendPlayerAbilities();
+                this.clientOnlyFlight = false;
+            }
+            this.stats.inFreefall = false;
+            this.stats.pjumpticks = 0;
+            this.stats.landingTicks = 0;
+            return;
+        }
         final ZeroGravityEvent zeroGEvent = new ZeroGravityEvent.Motion(p);
         MinecraftForge.EVENT_BUS.post(zeroGEvent);
         if (zeroGEvent.isCanceled()) {
@@ -185,6 +204,7 @@ public class FreefallHandler {
             p.ySize = 0F; // Undo the sneak height adjust
         }
         freefall = this.testFreefall(p, freefall);
+        this.clientOnlyFlight = freefall && !p.capabilities.allowFlying;
         this.stats.inFreefall = freefall;
         this.stats.inFreefallFirstCheck = true;
 
@@ -207,6 +227,9 @@ public class FreefallHandler {
             }
 
             p.capabilities.isFlying = true;
+            if (p.capabilities.allowFlying) {
+                p.sendPlayerAbilities();
+            }
             // Half the normal acceleration in Creative mode
             final double dx = p.motionX - this.pPrevMotionX;
             final double dy = p.motionY - this.pPrevMotionY;
