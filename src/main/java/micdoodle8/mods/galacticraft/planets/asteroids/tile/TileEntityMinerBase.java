@@ -1,6 +1,5 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.tile;
 
-import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.UUID;
@@ -41,7 +40,6 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
     public int facing;
     private BlockVec3 mainBlockPosition;
     private final LinkedList<BlockVec3> targetPoints = new LinkedList<>();
-    private WeakReference<TileEntityMinerBase> masterTile = null;
     public boolean updateClientFlag;
     public boolean findTargetPointsFlag;
     public int linkCountDown = 0;
@@ -78,12 +76,23 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
             this.findTargetPointsFlag = false;
         }
 
+        if (this.isMaster && !this.worldObj.isRemote && this.ticks % 20 == 0) {
+            this.connectBlocks();
+        }
+
         // TODO: Find linkedminer by UUID and update it if not chunkloaded?
 
         if (!this.isMaster) {
             final TileEntityMinerBase master = this.getMaster();
 
             if (master != null) {
+                if (this.facing != master.facing) {
+                    // Every block keeps the facing, so that its sides stay the same without the main block
+                    this.facing = master.facing;
+                    super.updateFacing();
+                    this.markDirty();
+                }
+
                 float energyLimit = master.storage.getCapacityGC() - master.storage.getEnergyStoredGC();
                 if (energyLimit < 0F) {
                     energyLimit = 0F;
@@ -129,31 +138,34 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
         return false;
     }
 
+    /**
+     * Makes sure that the other blocks of this base know their main block.
+     */
+    private void connectBlocks() {
+        for (int i = 1; i < 8; i++) {
+            final int x = this.xCoord + (i & 1);
+            final int y = this.yCoord + (i >> 1 & 1);
+            final int z = this.zCoord + (i >> 2);
+            if (this.worldObj.blockExists(x, y, z)
+                    && this.worldObj.getTileEntity(x, y, z) instanceof TileEntityMinerBase block
+                    && !block.isMaster
+                    && block.getMaster() != this) {
+                block.setMainBlockPos(this.xCoord, this.yCoord, this.zCoord);
+                block.updateClientFlag = true;
+            }
+        }
+    }
+
+    /**
+     * @return the main block's tile entity, or null if it isn't available
+     */
     public TileEntityMinerBase getMaster() {
-        if (this.mainBlockPosition == null) {
+        if (this.mainBlockPosition == null || !this.mainBlockPosition.blockExists(this.worldObj)) {
             return null;
         }
 
-        if (this.masterTile == null) {
-            final TileEntity tileEntity = this.mainBlockPosition.getTileEntity(this.worldObj);
-
-            if (tileEntity != null && tileEntity instanceof TileEntityMinerBase) {
-                this.masterTile = new WeakReference<>((TileEntityMinerBase) tileEntity);
-            }
-        }
-
-        if (this.masterTile == null) {
-            this.worldObj.setBlockToAir(this.mainBlockPosition.x, this.mainBlockPosition.y, this.mainBlockPosition.z);
-        } else {
-            final TileEntityMinerBase master = this.masterTile.get();
-
-            if (master != null) {
-                return master;
-            }
-            this.worldObj.removeTileEntity(this.xCoord, this.yCoord, this.zCoord);
-        }
-
-        return null;
+        final TileEntity tileEntity = this.mainBlockPosition.getTileEntity(this.worldObj);
+        return tileEntity instanceof TileEntityMinerBase ? (TileEntityMinerBase) tileEntity : null;
     }
 
     @Override
@@ -334,7 +346,6 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
     }
 
     public void setMainBlockPos(int x, int y, int z) {
-        this.masterTile = null;
         if (this.xCoord == x && this.yCoord == y && this.zCoord == z) {
             this.isMaster = true;
             this.mainBlockPosition = null;
@@ -352,10 +363,10 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
             return;
         }
 
-        final TileEntityMinerBase master = this.getMaster();
-
-        if (master != null && !master.isInvalid()) {
-            this.worldObj.func_147480_a(master.xCoord, master.yCoord, master.zCoord, false);
+        // Not getMaster(), because the whole base is always removed together
+        final BlockVec3 main = this.mainBlockPosition;
+        if (main != null && main.getTileEntity(this.worldObj) instanceof TileEntityMinerBase) {
+            this.worldObj.func_147480_a(main.x, main.y, main.z, false);
         }
     }
 
@@ -470,7 +481,7 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
         if (master != null) {
             return ForgeDirection.getOrientation(master.facing + 2);
         }
-        return ForgeDirection.UNKNOWN;
+        return ForgeDirection.getOrientation(this.facing + 2);
     }
 
     public void linkMiner(EntityAstroMiner entityAstroMiner) {
@@ -500,16 +511,14 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
 
     @Override
     public int[] getAccessibleSlotsFromSide(int side) {
-        if (this.isMaster) {
-            return side != this.facing + 2 ? this.slotArray : new int[] {};
+        if (!this.isMaster) {
+            final TileEntityMinerBase master = this.getMaster();
+            if (master != null) {
+                return master.getAccessibleSlotsFromSide(side);
+            }
         }
 
-        final TileEntityMinerBase master = this.getMaster();
-        if (master != null) {
-            return master.getAccessibleSlotsFromSide(side);
-        }
-
-        return new int[] {};
+        return side != this.facing + 2 ? this.slotArray : new int[] {};
     }
 
     @Override
