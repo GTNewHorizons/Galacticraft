@@ -9,6 +9,8 @@ import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.relauncher.Side;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
@@ -86,6 +88,11 @@ public class PacketDynamicInventory implements IPacket {
                 this.data[1] = buffer.readInt();
                 this.data[2] = buffer.readInt();
                 break;
+        }
+
+        // The server only needs the target: the contents are for the client
+        if (FMLCommonHandler.instance().getEffectiveSide() == Side.SERVER) {
+            return;
         }
 
         this.stacks = new ItemStack[NetworkUtil.readLength(buffer)];
